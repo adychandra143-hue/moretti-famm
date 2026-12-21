@@ -1895,9 +1895,61 @@
       .vp-rose-burst { animation: none !important; opacity: 0 !important; }
     }
 
+  
+    /* --- MORETTI v31 BACKGROUND GLOWING ROSE (NO BURST OUTBURST) --- */
+    .vp-holo-roses,
+    .vp-rose-burst,
+    .vp-holo-rose-img,
+    .vp-casino-layer .vp-rose {
+      display: none !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+      animation: none !important;
+    }
+
+    #bg-glowing-rose {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      width: clamp(320px, 52vmax, 760px);
+      height: clamp(320px, 52vmax, 760px);
+      transform: translate3d(-50%, -50%, 0) scale(1);
+      background-image: var(--bg-rose-url);
+      background-size: contain;
+      background-position: center;
+      background-repeat: no-repeat;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.24;
+      filter:
+        drop-shadow(0 0 28px rgba(255, 72, 110, 0.35))
+        drop-shadow(0 0 64px rgba(212, 175, 55, 0.16));
+      will-change: transform, opacity;
+      animation: bgRosePulse 12s ease-in-out infinite;
+    }
+
+    @keyframes bgRosePulse {
+      0%, 100% {
+        opacity: 0.20;
+        transform: translate3d(-50%, -50%, 0) scale(0.97) rotate(0deg);
+      }
+      50% {
+        opacity: 0.30;
+        transform: translate3d(-50%, -50%, 0) scale(1.03) rotate(4deg);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #bg-glowing-rose {
+        animation: none !important;
+        opacity: 0.22;
+      }
+    }
+
   </style>
 </head>
 <body>
+  <div id="bg-glowing-rose" aria-hidden="true"></div>
   <div id="vault-portal-entry" aria-hidden="true">
     <div class="vp-holo-roses" aria-hidden="true"><img class="vp-holo-rose-img r1" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'%3E%3Cdefs%3E%3CradialGradient id='glow' cx='50%25' cy='50%25' r='52%25'%3E%3Cstop offset='0%25' stop-color='%23fff0b8' stop-opacity='0.55'/%3E%3Cstop offset='32%25' stop-color='%23ff2a55' stop-opacity='0.78'/%3E%3Cstop offset='68%25' stop-color='%239b0b22' stop-opacity='0.42'/%3E%3Cstop offset='100%25' stop-color='%23050507' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='120' cy='120' r='108' fill='url(%23glow)'/%3E%3Cg fill='none' stroke='%23ff6b88' stroke-width='2.6' opacity='0.92'%3E%3Cpath d='M120 22 C164 46, 202 84, 196 128 C190 174, 154 208, 120 218 C86 208, 50 174, 44 128 C38 84, 76 46, 120 22 Z'/%3E%3Cpath d='M120 48 C150 66, 174 96, 170 128 C166 162, 144 186, 120 192 C96 186, 74 162, 70 128 C66 96, 90 66, 120 48 Z' stroke='%23f5d77f' stroke-width='1.8'/%3E%3Cpath d='M120 74 C138 88, 152 108, 150 128 C148 150, 134 164, 120 168 C106 164, 92 150, 90 128 C88 108, 102 88, 120 74 Z'/%3E%3Cpath d='M120 96 C132 106, 138 118, 136 128 C134 138, 128 146, 120 148 C112 146, 106 138, 104 128 C102 118, 108 106, 120 96 Z' stroke='%23fff0b8' stroke-width='1.7'/%3E%3C/g%3E%3C/svg%3E" alt="" /><img class="vp-holo-rose-img r2" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'%3E%3Cdefs%3E%3CradialGradient id='glow' cx='50%25' cy='50%25' r='52%25'%3E%3Cstop offset='0%25' stop-color='%23fff0b8' stop-opacity='0.55'/%3E%3Cstop offset='32%25' stop-color='%23ff2a55' stop-opacity='0.78'/%3E%3Cstop offset='68%25' stop-color='%239b0b22' stop-opacity='0.42'/%3E%3Cstop offset='100%25' stop-color='%23050507' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='120' cy='120' r='108' fill='url(%23glow)'/%3E%3Cg fill='none' stroke='%23ff6b88' stroke-width='2.6' opacity='0.92'%3E%3Cpath d='M120 22 C164 46, 202 84, 196 128 C190 174, 154 208, 120 218 C86 208, 50 174, 44 128 C38 84, 76 46, 120 22 Z'/%3E%3Cpath d='M120 48 C150 66, 174 96, 170 128 C166 162, 144 186, 120 192 C96 186, 74 162, 70 128 C66 96, 90 66, 120 48 Z' stroke='%23f5d77f' stroke-width='1.8'/%3E%3Cpath d='M120 74 C138 88, 152 108, 150 128 C148 150, 134 164, 120 168 C106 164, 92 150, 90 128 C88 108, 102 88, 120 74 Z'/%3E%3Cpath d='M120 96 C132 106, 138 118, 136 128 C134 138, 128 146, 120 148 C112 146, 106 138, 104 128 C102 118, 108 106, 120 96 Z' stroke='%23fff0b8' stroke-width='1.7'/%3E%3C/g%3E%3C/svg%3E" alt="" /><img class="vp-holo-rose-img r3" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'%3E%3Cdefs%3E%3CradialGradient id='glow' cx='50%25' cy='50%25' r='52%25'%3E%3Cstop offset='0%25' stop-color='%23fff0b8' stop-opacity='0.55'/%3E%3Cstop offset='32%25' stop-color='%23ff2a55' stop-opacity='0.78'/%3E%3Cstop offset='68%25' stop-color='%239b0b22' stop-opacity='0.42'/%3E%3Cstop offset='100%25' stop-color='%23050507' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='120' cy='120' r='108' fill='url(%23glow)'/%3E%3Cg fill='none' stroke='%23ff6b88' stroke-width='2.6' opacity='0.92'%3E%3Cpath d='M120 22 C164 46, 202 84, 196 128 C190 174, 154 208, 120 218 C86 208, 50 174, 44 128 C38 84, 76 46, 120 22 Z'/%3E%3Cpath d='M120 48 C150 66, 174 96, 170 128 C166 162, 144 186, 120 192 C96 186, 74 162, 70 128 C66 96, 90 66, 120 48 Z' stroke='%23f5d77f' stroke-width='1.8'/%3E%3Cpath d='M120 74 C138 88, 152 108, 150 128 C148 150, 134 164, 120 168 C106 164, 92 150, 90 128 C88 108, 102 88, 120 74 Z'/%3E%3Cpath d='M120 96 C132 106, 138 118, 136 128 C134 138, 128 146, 120 148 C112 146, 106 138, 104 128 C102 118, 108 106, 120 96 Z' stroke='%23fff0b8' stroke-width='1.7'/%3E%3C/g%3E%3C/svg%3E" alt="" /><img class="vp-holo-rose-img r4" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'%3E%3Cdefs%3E%3CradialGradient id='glow' cx='50%25' cy='50%25' r='52%25'%3E%3Cstop offset='0%25' stop-color='%23fff0b8' stop-opacity='0.55'/%3E%3Cstop offset='32%25' stop-color='%23ff2a55' stop-opacity='0.78'/%3E%3Cstop offset='68%25' stop-color='%239b0b22' stop-opacity='0.42'/%3E%3Cstop offset='100%25' stop-color='%23050507' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='120' cy='120' r='108' fill='url(%23glow)'/%3E%3Cg fill='none' stroke='%23ff6b88' stroke-width='2.6' opacity='0.92'%3E%3Cpath d='M120 22 C164 46, 202 84, 196 128 C190 174, 154 208, 120 218 C86 208, 50 174, 44 128 C38 84, 76 46, 120 22 Z'/%3E%3Cpath d='M120 48 C150 66, 174 96, 170 128 C166 162, 144 186, 120 192 C96 186, 74 162, 70 128 C66 96, 90 66, 120 48 Z' stroke='%23f5d77f' stroke-width='1.8'/%3E%3Cpath d='M120 74 C138 88, 152 108, 150 128 C148 150, 134 164, 120 168 C106 164, 92 150, 90 128 C88 108, 102 88, 120 74 Z'/%3E%3Cpath d='M120 96 C132 106, 138 118, 136 128 C134 138, 128 146, 120 148 C112 146, 106 138, 104 128 C102 118, 108 106, 120 96 Z' stroke='%23fff0b8' stroke-width='1.7'/%3E%3C/g%3E%3C/svg%3E" alt="" /></div>
     <div class="vp-casino-layer" data-vp-casino></div>

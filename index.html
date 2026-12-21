@@ -1302,9 +1302,61 @@
       .vp-rose-burst { animation: none !important; opacity: 0 !important; }
     }
 
+  
+    /* --- MORETTI v31 BACKGROUND GLOWING ROSE (NO BURST OUTBURST) --- */
+    .vp-holo-roses,
+    .vp-rose-burst,
+    .vp-holo-rose-img,
+    .vp-casino-layer .vp-rose {
+      display: none !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+      animation: none !important;
+    }
+
+    #bg-glowing-rose {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      width: clamp(320px, 52vmax, 760px);
+      height: clamp(320px, 52vmax, 760px);
+      transform: translate3d(-50%, -50%, 0) scale(1);
+      background-image: var(--bg-rose-url);
+      background-size: contain;
+      background-position: center;
+      background-repeat: no-repeat;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.24;
+      filter:
+        drop-shadow(0 0 28px rgba(255, 72, 110, 0.35))
+        drop-shadow(0 0 64px rgba(212, 175, 55, 0.16));
+      will-change: transform, opacity;
+      animation: bgRosePulse 12s ease-in-out infinite;
+    }
+
+    @keyframes bgRosePulse {
+      0%, 100% {
+        opacity: 0.20;
+        transform: translate3d(-50%, -50%, 0) scale(0.97) rotate(0deg);
+      }
+      50% {
+        opacity: 0.30;
+        transform: translate3d(-50%, -50%, 0) scale(1.03) rotate(4deg);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #bg-glowing-rose {
+        animation: none !important;
+        opacity: 0.22;
+      }
+    }
+
   </style>
 </head>
 <body>
+  <div id="bg-glowing-rose" aria-hidden="true"></div>
   <div id="portal-transition" aria-hidden="true">
     <div class="portal-door left"></div>
     <div class="portal-door right"></div>
@@ -2329,7 +2381,7 @@
       controls.update();
       renderer.render(scene, camera);
     }
-    document.body.dataset.morettiVersion = 'moretti-v30-minimal-smooth-roses';
+    document.body.dataset.morettiVersion = 'moretti-v31-bg-glowing-rose';
     animate();
   </script>
 
