@@ -1305,6 +1305,63 @@
     import { Reflector } from 'three/addons/objects/Reflector.js';
 
 
+    
+    // Persistent media storage via IndexedDB so uploaded GIFs, videos, portraits & gallery images never vanish
+    const MORETTI_IDB_NAME = 'moretti_vault_media_v2';
+    const MORETTI_IDB_STORE = 'assets';
+    function _openMediaDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(MORETTI_IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(MORETTI_IDB_STORE)) db.createObjectStore(MORETTI_IDB_STORE);
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function idbSet(key, val) {
+      try {
+        const db = await _openMediaDB();
+        return new Promise((resolve) => {
+          const tx = db.transaction(MORETTI_IDB_STORE, 'readwrite');
+          tx.objectStore(MORETTI_IDB_STORE).put(val, key);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        });
+      } catch (_) { return false; }
+    }
+    async function idbGet(key) {
+      try {
+        const db = await _openMediaDB();
+        return new Promise((resolve) => {
+          const tx = db.transaction(MORETTI_IDB_STORE, 'readonly');
+          const req = tx.objectStore(MORETTI_IDB_STORE).get(key);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      } catch (_) { return null; }
+    }
+    async function idbDel(key) {
+      try {
+        const db = await _openMediaDB();
+        return new Promise((resolve) => {
+          const tx = db.transaction(MORETTI_IDB_STORE, 'readwrite');
+          tx.objectStore(MORETTI_IDB_STORE).delete(key);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        });
+      } catch (_) { return false; }
+    }
+    function fileToDataURL(file) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(r.result);
+        r.onerror = () => reject(r.error);
+        r.readAsDataURL(file);
+      });
+    }
+
     const VAULT_MEMBER_SLUG = (new URLSearchParams(window.location.search).get('member') || 'tram').toLowerCase();
     const VAULT_STORAGE_KEY = `moretti_vault_state_${VAULT_MEMBER_SLUG}_v1`;
     function saveVaultState() {
@@ -1341,6 +1398,31 @@
           rebuildFeeds();
         }
       } catch (_) {}
+      // Restore large persistent uploads from IndexedDB
+      (async () => {
+        const savedBg = await idbGet(VAULT_STORAGE_KEY + '_bg');
+        if (savedBg && savedBg.dataUrl) {
+          const vid = document.getElementById('bg-video');
+          const gif = document.getElementById('bg-gif');
+          if (savedBg.kind === 'video' && vid) {
+            vid.src = savedBg.dataUrl; vid.style.display = 'block'; if (gif) gif.style.display = 'none';
+          } else if (gif) {
+            gif.src = savedBg.dataUrl; gif.style.display = 'block'; if (vid) vid.style.display = 'none';
+          }
+        }
+        const savedHolo = await idbGet(VAULT_STORAGE_KEY + '_holo');
+        if (savedHolo) {
+          texLoader.load(savedHolo, (t) => {
+            t.colorSpace = THREE.SRGBColorSpace; holoUniforms.uMap.value = t;
+          });
+        }
+        let changed = false;
+        for (let i = 0; i < 10; i++) {
+          const gUrl = await idbGet(VAULT_STORAGE_KEY + '_gal_' + i);
+          if (gUrl) { galImages[i] = gUrl; changed = true; }
+        }
+        if (changed) rebuildFeeds();
+      })();
     }
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
@@ -1574,7 +1656,7 @@
     }
 
     const holoUniforms = {
-      uMap: { value: createHoloCanvas('iyennie', 'CO-LEAD // MORETTI') },
+      uMap: { value: createHoloCanvas('Tram', 'CLLEIN LINE // MORETTI') },
       uTime: { value: 0 }, uOpacity: { value: 0.95 }, uScanline: { value: 0.32 }, uGlow: { value: 1.15 }
     };
     const holoPlane = new THREE.Mesh(
@@ -1602,6 +1684,72 @@
     holoPlane.position.set(0, 1.38, 0);
     scene.add(holoPlane);
 
+    // --- EXTRA 3D EFFECTS: Volumetric Spotlight, DNA Energy Helix, Orbiting Crystal Shards & Floor Pulse Rings ---
+    const beamGeo = new THREE.ConeGeometry(2.6, 7.6, 40, 1, true);
+    const beamMat = new THREE.MeshBasicMaterial({
+      color: 0xd4af37, transparent: true, opacity: 0.055,
+      side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false
+    });
+    const volBeam = new THREE.Mesh(beamGeo, beamMat);
+    volBeam.position.set(0, 3.6, 0);
+    scene.add(volBeam);
+
+    // Double energy helix spiraling around the member hologram
+    const helixGroup = new THREE.Group();
+    const hPoints1 = [], hPoints2 = [];
+    const hSegs = 90;
+    for (let i = 0; i <= hSegs; i++) {
+      const frac = i / hSegs;
+      const y = 0.08 + frac * 2.85;
+      const a = frac * Math.PI * 5;
+      const r = 1.28 + Math.sin(frac * Math.PI) * 0.22;
+      hPoints1.push(new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r));
+      hPoints2.push(new THREE.Vector3(Math.cos(a + Math.PI) * r, y, Math.sin(a + Math.PI) * r));
+    }
+    helixGroup.add(new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(hPoints1),
+      new THREE.LineBasicMaterial({ color: 0xf5d77f, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending })
+    ));
+    helixGroup.add(new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(hPoints2),
+      new THREE.LineBasicMaterial({ color: 0xc4152d, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending })
+    ));
+    scene.add(helixGroup);
+
+    // Orbiting obsidian/gold crystal shards
+    const vaultShards = [];
+    for (let i = 0; i < 6; i++) {
+      const sGeo = new THREE.OctahedronGeometry(0.11 + (i % 2) * 0.04, 0);
+      const sMesh = new THREE.Mesh(
+        sGeo,
+        new THREE.MeshStandardMaterial({
+          color: i % 2 === 0 ? 0xf5d77f : 0xc4152d,
+          metalness: 0.92, roughness: 0.14,
+          emissive: i % 2 === 0 ? 0x4a3406 : 0x5c0612, emissiveIntensity: 0.65
+        })
+      );
+      sMesh.add(new THREE.LineSegments(
+        new THREE.EdgesGeometry(sGeo),
+        new THREE.LineBasicMaterial({ color: 0xfff0b8, transparent: true, opacity: 0.7 })
+      ));
+      scene.add(sMesh);
+      vaultShards.push({ mesh: sMesh, angle: (i / 6) * Math.PI * 2, radius: 2.35 + (i % 2) * 0.35, y: 0.8 + (i % 3) * 0.7 });
+    }
+
+    // Expanding pulse rings on the obsidian floor
+    const pulseRings = [];
+    for (let i = 0; i < 2; i++) {
+      const pr = new THREE.Mesh(
+        new THREE.TorusGeometry(1.6, 0.012, 10, 96),
+        new THREE.MeshBasicMaterial({ color: i === 0 ? 0xd4af37 : 0xc4152d, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false })
+      );
+      pr.rotation.x = Math.PI / 2;
+      pr.position.y = 0.012;
+      scene.add(pr);
+      pulseRings.push({ mesh: pr, phase: i * 0.5 });
+    }
+
+
 
     // Hologram background GIF support (user can drop/upload their own GIF)
     let bgHoloFileInput = document.getElementById('file-bg-gif');
@@ -1623,21 +1771,23 @@
       if (anchorBtn) anchorBtn.insertAdjacentElement('afterend', holoBtn);
       holoBtn.onclick = () => bgHoloFileInput.click();
     }
-    bgHoloFileInput.onchange = (e) => {
+    bgHoloFileInput.onchange = async (e) => {
       const f = e.target.files && e.target.files[0];
       if (!f) return;
-      const url = URL.createObjectURL(f);
+      const dataUrl = await fileToDataURL(f);
+      const kind = f.type.startsWith('video/') ? 'video' : 'image';
+      await idbSet(VAULT_STORAGE_KEY + '_bg', { kind, dataUrl });
       const vid = document.getElementById('bg-video');
       const gif = document.getElementById('bg-gif');
-      if (f.type.startsWith('video/')) {
-        if (vid) { vid.src = url; vid.style.display = 'block'; }
+      if (kind === 'video') {
+        if (vid) { vid.src = dataUrl; vid.style.display = 'block'; }
         if (gif) gif.style.display = 'none';
       } else {
-        if (gif) { gif.src = url; gif.style.display = 'block'; }
+        if (gif) { gif.src = dataUrl; gif.style.display = 'block'; }
         if (vid) vid.style.display = 'none';
       }
       document.getElementById('bg-stage')?.classList.add('holo-gif-active');
-      showToast('Background GIF hologram loaded');
+      showToast('Background saved permanently');
     };
 
     // Silent auto-load for GitHub/Vercel assets
@@ -1902,11 +2052,14 @@
       fcRenderer.setSize(window.innerWidth, h);
     });
 
-    fileGal.onchange = (e) => {
+    fileGal.onchange = async (e) => {
       const f = e.target.files[0]; if (!f) return;
-      galImages[activeGal] = URL.createObjectURL(f);
+      const dataUrl = await fileToDataURL(f);
+      galImages[activeGal] = dataUrl;
+      await idbSet(VAULT_STORAGE_KEY + '_gal_' + activeGal, dataUrl);
       rebuildFeeds();
-      showToast(`Added to Feed Slot ${activeGal + 1}`);
+      saveVaultState();
+      showToast(`Saved photo to Slot ${activeGal + 1}`);
     };
 
     const feedModal = document.getElementById('feed-modal');
@@ -2266,10 +2419,12 @@
       activeGal = Number(adminPhotoSlot.value) || 0;
       fileGal.click();
     };
-    document.getElementById('btn-admin-photo-clear').onclick = () => {
+    document.getElementById('btn-admin-photo-clear').onclick = async () => {
       const idx = Number(adminPhotoSlot.value) || 0;
       galImages[idx] = null;
+      await idbDel(VAULT_STORAGE_KEY + '_gal_' + idx);
       rebuildFeeds();
+      saveVaultState();
       showToast(`Cleared Slot ${idx + 1}`);
     };
     document.getElementById('lb-admin-edit').onclick = (e) => {
@@ -2280,28 +2435,32 @@
 
     // Admin File Uploads & Sliders
     document.getElementById('btn-bg-upload').onclick = () => document.getElementById('file-bg').click();
-    document.getElementById('file-bg').onchange = (e) => {
+    document.getElementById('file-bg').onchange = async (e) => {
       const f = e.target.files[0]; if (!f) return;
-      const url = URL.createObjectURL(f);
-      if (f.type.startsWith('video/')) {
-        bgVideo.src = url; bgVideo.style.display = 'block'; bgGif.style.display = 'none';
+      const dataUrl = await fileToDataURL(f);
+      const kind = f.type.startsWith('video/') ? 'video' : 'image';
+      await idbSet(VAULT_STORAGE_KEY + '_bg', { kind, dataUrl });
+      if (kind === 'video') {
+        bgVideo.src = dataUrl; bgVideo.style.display = 'block'; bgGif.style.display = 'none';
       } else {
-        bgGif.src = url; bgGif.style.display = 'block'; bgVideo.style.display = 'none';
+        bgGif.src = dataUrl; bgGif.style.display = 'block'; bgVideo.style.display = 'none';
       }
-      showToast('Background updated');
+      showToast('Background saved permanently');
     };
 
     document.getElementById('btn-holo-upload').onclick = () => document.getElementById('file-holo').click();
-    document.getElementById('file-holo').onchange = (e) => {
+    document.getElementById('file-holo').onchange = async (e) => {
       const f = e.target.files[0]; if (!f) return;
-      texLoader.load(URL.createObjectURL(f), (t) => {
+      const dataUrl = await fileToDataURL(f);
+      await idbSet(VAULT_STORAGE_KEY + '_holo', dataUrl);
+      texLoader.load(dataUrl, (t) => {
         t.colorSpace = THREE.SRGBColorSpace; holoUniforms.uMap.value = t;
-        showToast('Hologram updated');
+        showToast('Hologram portrait saved permanently');
       });
     };
 
-    document.getElementById('sl-bg').oninput = (e) => document.documentElement.style.setProperty('--bg-opacity', e.target.value);
-    document.getElementById('sl-orbit').oninput = (e) => document.documentElement.style.setProperty('--orbit-dur', `${e.target.value}s`);
+    document.getElementById('sl-bg').oninput = (e) => { document.documentElement.style.setProperty('--bg-opacity', e.target.value); saveVaultState(); };
+    document.getElementById('sl-orbit').oninput = (e) => { document.documentElement.style.setProperty('--orbit-dur', `${e.target.value}s`); saveVaultState(); };
     document.getElementById('sl-holo').oninput = (e) => holoUniforms.uOpacity.value = parseFloat(e.target.value);
     document.getElementById('sl-scan').oninput = (e) => holoUniforms.uScanline.value = parseFloat(e.target.value);
     document.getElementById('sl-glow').oninput = (e) => {
@@ -2337,6 +2496,22 @@
       diamond.position.y = 3.08 + Math.sin(t * 1.8) * 0.07;
       astro1.rotation.z = t * 0.22;
       astro2.rotation.z = -t * 0.16;
+
+      helixGroup.rotation.y = t * 0.38;
+      volBeam.material.opacity = 0.045 + Math.sin(t * 1.9) * 0.018;
+      vaultShards.forEach((s, idx) => {
+        const ang = s.angle + t * (idx % 2 === 0 ? 0.34 : -0.26);
+        s.mesh.position.set(Math.cos(ang) * s.radius, s.y + Math.sin(t * 1.7 + idx) * 0.22, Math.sin(ang) * s.radius);
+        s.mesh.rotation.y = t * 1.1;
+        s.mesh.rotation.x = t * 0.55;
+      });
+      pulseRings.forEach((pr) => {
+        const u = (t * 0.28 + pr.phase) % 1;
+        const sc = 1.0 + u * 2.2;
+        pr.mesh.scale.set(sc, sc, 1);
+        pr.mesh.material.opacity = (1 - u) * 0.42;
+      });
+
 
       const pulse = 0.65 + Math.sin(t * 2.2) * 0.35;
       ringMat1.color.setRGB(0.55 * pulse + 0.12, 0.03, 0.08 * pulse);
@@ -2389,14 +2564,14 @@
       renderer.render(scene, camera);
     }
 
-    const entryMemberSlug = (new URLSearchParams(window.location.search).get('member') || new URLSearchParams(window.location.search).get('seat') || 'iyennie').toLowerCase();
+    const entryMemberSlug = (new URLSearchParams(window.location.search).get('member') || new URLSearchParams(window.location.search).get('seat') || 'tram').toLowerCase();
     const vpSigil = document.getElementById('vp-entry-sigil');
     const vpSub = document.getElementById('vp-entry-sub');
     if (vpSigil) vpSigil.textContent = (entryMemberSlug[0] || 'M').toUpperCase();
     if (vpSub) vpSub.textContent = `${entryMemberSlug.toUpperCase()} VAULT`;
 
 
-    const exitMemberSlug = (new URLSearchParams(window.location.search).get('member') || new URLSearchParams(window.location.search).get('seat') || 'iyennie').toLowerCase();
+    const exitMemberSlug = (new URLSearchParams(window.location.search).get('member') || new URLSearchParams(window.location.search).get('seat') || 'tram').toLowerCase();
     const exitSigilEl = document.querySelector('#vault-portal-exit .sigil');
     const exitSubEl = document.querySelector('#vault-portal-exit .sub');
     const exitInitial = (exitMemberSlug[0] || 'M').toUpperCase();
