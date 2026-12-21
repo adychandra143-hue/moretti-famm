@@ -68,24 +68,6 @@
           if (!layer || layer.dataset.populated) return;
           layer.dataset.populated = '1';
 
-          const cards = [
-            { rank: 'A♠', glyph: '♠', tx: '-26vw', ty: '-18vh', rot: '-22deg', red: false },
-            { rank: 'K♥', glyph: '♥', tx: '26vw',  ty: '-16vh', rot: '20deg',  red: true },
-            { rank: 'Q♦', glyph: '♦', tx: '-24vw', ty: '20vh',  rot: '18deg',  red: true },
-            { rank: 'J♣', glyph: '♣', tx: '25vw',  ty: '19vh',  rot: '-24deg', red: false }
-          ];
-          cards.forEach((c) => {
-            const el = document.createElement('div');
-            el.className = 'vp-poker-card';
-            el.dataset.rank = c.rank;
-            el.textContent = c.glyph;
-            if (c.red) el.style.color = '#e11d48';
-            el.style.setProperty('--tx', c.tx);
-            el.style.setProperty('--ty', c.ty);
-            el.style.setProperty('--rot', c.rot);
-            layer.appendChild(el);
-          });
-
           const roses = [
             { tx: '-15vw', ty: '-24vh', rot: '35deg' },
             { tx: '16vw',  ty: '-22vh', rot: '-42deg' },

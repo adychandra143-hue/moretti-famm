@@ -1199,25 +1199,6 @@
     }
     .vp-suit.red { color: rgba(225, 38, 66, 0.9); text-shadow: 0 0 20px rgba(196, 21, 45, 0.85); }
 
-    .vp-poker-card {
-      position: absolute; left: 50%; top: 50%;
-      width: 58px; height: 82px; border-radius: 7px;
-      border: 1px solid rgba(245, 215, 127, 0.72);
-      background: linear-gradient(155deg, rgba(24, 10, 15, 0.94), rgba(6, 6, 9, 0.97));
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.75), 0 0 16px rgba(196, 21, 45, 0.32);
-      display: flex; align-items: center; justify-content: center;
-      font-family: 'Cinzel', serif; font-size: 22px; color: #f5d77f;
-      will-change: transform, opacity;
-      transform: translate3d(-50%, -50%, 0) scale(0.6);
-      opacity: 0;
-    }
-    .vp-poker-card::before {
-      content: attr(data-rank);
-      position: absolute; top: 5px; left: 7px;
-      font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 0.05em;
-      color: rgba(245, 215, 127, 0.85);
-    }
-
     .vp-casino-layer { z-index: 8; }
     .vp-rose {
       position: absolute; left: 50%; top: 50%;
@@ -1266,17 +1247,14 @@
     }
 
     /* Entry (vault OPENING: casino cards, roses & chips glide outward cleanly) */
-    #vault-portal-entry .vp-poker-card,
     #vault-portal-entry .vp-rose,
     #vault-portal-entry .vp-chip,
     #vault-portal-entry .vp-suit {
       opacity: 0.9;
       animation: vpCasinoOpen 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
-    #vault-portal-entry.opened .vp-poker-card,
     #vault-portal-entry.opened .vp-rose { opacity: 0; transition: opacity 0.25s ease; }
     #vault-portal-entry:not(.opened) .vp-rose { opacity: 1; }
-    #vault-portal-entry.opened .vp-poker-card,
     #vault-portal-entry.opened .vp-chip,
     #vault-portal-entry.opened .vp-suit { opacity: 0; }
     @keyframes vpCasinoOpen {
@@ -1286,11 +1264,9 @@
     }
 
     /* Portal / Exit (vault CLOSING: casino cards, roses & chips converge smoothly to the lock) */
-    #portal-transition.active .vp-poker-card,
     #portal-transition.active .vp-rose,
     #portal-transition.active .vp-chip,
     #portal-transition.active .vp-suit,
-    #vault-portal-exit.active .vp-poker-card,
     #vault-portal-exit.active .vp-rose,
     #vault-portal-exit.active .vp-chip,
     #vault-portal-exit.active .vp-suit {
@@ -1361,7 +1337,6 @@
     }
     /* Staggered choreography for open vs seal */
     #portal-transition.active .vp-laser { transition-delay: 0.04s; }
-    #portal-transition.active .vp-poker-card,
     #portal-transition.active .vp-rose,
     #portal-transition.active .vp-chip { animation-delay: 0.12s; }
     #vault-portal-exit.active .vp-door { transition-delay: 0.14s; }
@@ -2988,24 +2963,6 @@
         function populateCasinoTransition(layer) {
           if (!layer || layer.dataset.populated) return;
           layer.dataset.populated = '1';
-
-          const cards = [
-            { rank: 'A♠', glyph: '♠', tx: '-26vw', ty: '-18vh', rot: '-22deg', red: false },
-            { rank: 'K♥', glyph: '♥', tx: '26vw',  ty: '-16vh', rot: '20deg',  red: true },
-            { rank: 'Q♦', glyph: '♦', tx: '-24vw', ty: '20vh',  rot: '18deg',  red: true },
-            { rank: 'J♣', glyph: '♣', tx: '25vw',  ty: '19vh',  rot: '-24deg', red: false }
-          ];
-          cards.forEach((c) => {
-            const el = document.createElement('div');
-            el.className = 'vp-poker-card';
-            el.dataset.rank = c.rank;
-            el.textContent = c.glyph;
-            if (c.red) el.style.color = '#e11d48';
-            el.style.setProperty('--tx', c.tx);
-            el.style.setProperty('--ty', c.ty);
-            el.style.setProperty('--rot', c.rot);
-            layer.appendChild(el);
-          });
 
           const roses = [
             { tx: '-15vw', ty: '-24vh', rot: '35deg' },
