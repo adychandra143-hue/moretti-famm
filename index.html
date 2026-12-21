@@ -1172,6 +1172,81 @@
       }
     }
 
+  
+    /* --- MORETTI v26 FIREWORKS ROSE BURST (OVERRIDES OLD ROSE TRANSITIONS) --- */
+    .vp-casino-layer .vp-rose,
+    .vp-holo-rose-img {
+      display: none !important;
+      opacity: 0 !important;
+      visibility: hidden !important;
+    }
+
+    .vp-holo-roses {
+      position: fixed !important;
+      inset: 0 !important;
+      pointer-events: none !important;
+      z-index: 180 !important;
+      overflow: hidden !important;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    #portal-transition.active .vp-holo-roses,
+    #vault-portal-exit.active .vp-holo-roses,
+    #vault-portal-entry:not(.opened) .vp-holo-roses {
+      opacity: 1 !important;
+    }
+
+    .vp-rose-burst {
+      position: fixed !important;
+      left: 50% !important;
+      top: 50% !important;
+      width: var(--fw-size, 210px) !important;
+      height: var(--fw-size, 210px) !important;
+      background-image: var(--fw-rose-url) !important;
+      background-size: contain !important;
+      background-position: center !important;
+      background-repeat: no-repeat !important;
+      mix-blend-mode: screen !important;
+      filter: drop-shadow(0 0 18px rgba(255, 42, 85, 0.45)) drop-shadow(0 0 32px rgba(212, 175, 55, 0.25)) !important;
+      will-change: transform, opacity;
+      opacity: 0;
+      pointer-events: none !important;
+      transform: translate3d(-50%, -50%, 0) scale(0.18) rotate(0deg);
+    }
+
+    #vault-portal-entry:not(.opened) .vp-rose-burst {
+      animation: roseFireworkBurst var(--fw-dur, 1.35s) cubic-bezier(0.12, 0.88, 0.24, 1) var(--fw-delay, 0s) forwards;
+    }
+    #vault-portal-entry.opened .vp-rose-burst {
+      opacity: 0 !important;
+      transition: opacity 0.35s ease;
+    }
+    #portal-transition.active .vp-rose-burst,
+    #vault-portal-exit.active .vp-rose-burst {
+      animation: roseFireworkBurst var(--fw-dur, 1.25s) cubic-bezier(0.12, 0.88, 0.24, 1) var(--fw-delay, 0s) forwards;
+    }
+
+    @keyframes roseFireworkBurst {
+      0% {
+        opacity: 0.08;
+        transform: translate3d(-50%, -50%, 0) scale(0.15) rotate(0deg);
+      }
+      22% {
+        opacity: 0.46;
+      }
+      65% {
+        opacity: 0.30;
+      }
+      100% {
+        opacity: 0;
+        transform:
+          translate3d(calc(-50% + var(--fw-x, 0vw)), calc(-50% + var(--fw-y, 0vh)), 0)
+          scale(var(--fw-scale, 1.15))
+          rotate(var(--fw-rot, 240deg));
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -2199,7 +2274,7 @@
       controls.update();
       renderer.render(scene, camera);
     }
-    document.body.dataset.morettiVersion = 'moretti-v25-crystal-rose-twirl';
+    document.body.dataset.morettiVersion = 'moretti-v26-rose-fireworks';
     animate();
   </script>
 
