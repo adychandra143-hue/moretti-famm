@@ -78,7 +78,7 @@
       }
     }
 
-    #scene-host { position: fixed; inset: 0; z-index: 1; }
+    #scene-host { position: fixed; inset: 0; z-index: 1; pointer-events: auto; touch-action: none; }
     #overhead-spotlight {
       position: fixed; top: -24%; left: 50%; transform: translateX(-50%);
       width: 74vw; height: 124vh; pointer-events: none; z-index: 2;
@@ -1032,7 +1032,7 @@
     controls.target.copy(DEFAULT_TARGET);
     controls.minDistance = 5.4; controls.maxDistance = 28;
     controls.maxPolarAngle = Math.PI * 0.45; controls.minPolarAngle = Math.PI * 0.14;
-    controls.autoRotate = true; controls.autoRotateSpeed = 0.14;
+    controls.enabled = true; controls.enableRotate = true; controls.enableZoom = true; controls.enablePan = false; controls.autoRotate = true; controls.autoRotateSpeed = 0.22;
 
     let desiredCamPos = null;
     let desiredTarget = null;
@@ -1656,7 +1656,12 @@
 
     const raycaster = new THREE.Raycaster(); const pointer = new THREE.Vector2();
     let hoveredSlug = null, downX = 0, downY = 0;
-    window.addEventListener('pointerdown', (e) => { downX = e.clientX; downY = e.clientY; });
+    window.addEventListener('pointerdown', (e) => {
+      downX = e.clientX; downY = e.clientY;
+      if (!e.target.closest('a, button, #holo-card, #focus-bar, .topbar, #mobile-drawer')) {
+        desiredCamPos = null; desiredTarget = null;
+      }
+    });
     window.addEventListener('pointermove', (e) => {
       const rect = renderer.domElement.getBoundingClientRect();
       pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
