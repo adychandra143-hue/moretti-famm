@@ -356,12 +356,37 @@
       #holo-card { right: 12px; left: 12px; width: auto; top: 68px; }
       .brand h1 { font-size: 19px; letter-spacing: 0.26em; }
     }
+  
+    .vp-sweep {
+      position: fixed; inset: 0; pointer-events: none; z-index: 2;
+      background: conic-gradient(from 0deg at 50% 50%, transparent 0deg, rgba(245,215,127,0.16) 38deg, rgba(196,21,45,0.22) 74deg, transparent 140deg, rgba(212,175,55,0.14) 240deg, transparent 360deg);
+      opacity: 0; transform: scale(0.6) rotate(0deg);
+      transition: opacity 0.55s ease, transform 1.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #portal.active .vp-sweep, #vault-portal-exit.active .vp-sweep {
+      opacity: 1; transform: scale(1.65) rotate(160deg);
+    }
+    .vp-halo {
+      position: fixed; left: 50%; top: 50%; width: 42vmax; height: 42vmax;
+      border-radius: 50%; pointer-events: none; z-index: 3;
+      transform: translate(-50%, -50%) scale(0.2);
+      border: 1px dashed rgba(245,215,127,0.55);
+      box-shadow: 0 0 40px rgba(196,21,45,0.35), inset 0 0 36px rgba(212,175,55,0.22);
+      opacity: 0;
+      transition: transform 1.05s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.6s ease;
+    }
+    #portal.active .vp-halo, #vault-portal-exit.active .vp-halo {
+      opacity: 0.9; transform: translate(-50%, -50%) scale(2.15);
+    }
+
   </style>
 </head>
 <body>
   <div id="portal-transition" aria-hidden="true">
     <div class="portal-door left"></div>
     <div class="portal-door right"></div>
+    <div class="vp-sweep"></div>
+    <div class="vp-halo"></div>
     <div class="portal-ring"></div>
     <div class="portal-crest">
       <div class="sigil" id="portal-sigil">M</div>

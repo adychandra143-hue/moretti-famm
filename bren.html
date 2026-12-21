@@ -1045,6 +1045,29 @@
       color: var(--text); margin-top: 6px; text-transform: uppercase;
     }
 
+  
+    .vp-sweep {
+      position: fixed; inset: 0; pointer-events: none; z-index: 2;
+      background: conic-gradient(from 0deg at 50% 50%, transparent 0deg, rgba(245,215,127,0.16) 38deg, rgba(196,21,45,0.22) 74deg, transparent 140deg, rgba(212,175,55,0.14) 240deg, transparent 360deg);
+      opacity: 0; transform: scale(0.6) rotate(0deg);
+      transition: opacity 0.55s ease, transform 1.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #portal.active .vp-sweep, #vault-portal-exit.active .vp-sweep {
+      opacity: 1; transform: scale(1.65) rotate(160deg);
+    }
+    .vp-halo {
+      position: fixed; left: 50%; top: 50%; width: 42vmax; height: 42vmax;
+      border-radius: 50%; pointer-events: none; z-index: 3;
+      transform: translate(-50%, -50%) scale(0.2);
+      border: 1px dashed rgba(245,215,127,0.55);
+      box-shadow: 0 0 40px rgba(196,21,45,0.35), inset 0 0 36px rgba(212,175,55,0.22);
+      opacity: 0;
+      transition: transform 1.05s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.6s ease;
+    }
+    #portal.active .vp-halo, #vault-portal-exit.active .vp-halo {
+      opacity: 0.9; transform: translate(-50%, -50%) scale(2.15);
+    }
+
   </style>
 </head>
 <body>
@@ -1057,6 +1080,8 @@
     </div>
   </div>
   <div id="vault-portal-exit" aria-hidden="true">
+    <div class="vp-sweep"></div>
+    <div class="vp-halo"></div>
     <div class="vp-exit-door left"></div>
     <div class="vp-exit-door right"></div>
     <div class="vp-exit-ring"></div>
@@ -1683,71 +1708,6 @@
     );
     holoPlane.position.set(0, 1.38, 0);
     scene.add(holoPlane);
-
-    // --- EXTRA 3D EFFECTS: Volumetric Spotlight, DNA Energy Helix, Orbiting Crystal Shards & Floor Pulse Rings ---
-    const beamGeo = new THREE.ConeGeometry(2.6, 7.6, 40, 1, true);
-    const beamMat = new THREE.MeshBasicMaterial({
-      color: 0xd4af37, transparent: true, opacity: 0.055,
-      side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false
-    });
-    const volBeam = new THREE.Mesh(beamGeo, beamMat);
-    volBeam.position.set(0, 3.6, 0);
-    scene.add(volBeam);
-
-    // Double energy helix spiraling around the member hologram
-    const helixGroup = new THREE.Group();
-    const hPoints1 = [], hPoints2 = [];
-    const hSegs = 90;
-    for (let i = 0; i <= hSegs; i++) {
-      const frac = i / hSegs;
-      const y = 0.08 + frac * 2.85;
-      const a = frac * Math.PI * 5;
-      const r = 1.28 + Math.sin(frac * Math.PI) * 0.22;
-      hPoints1.push(new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r));
-      hPoints2.push(new THREE.Vector3(Math.cos(a + Math.PI) * r, y, Math.sin(a + Math.PI) * r));
-    }
-    helixGroup.add(new THREE.Line(
-      new THREE.BufferGeometry().setFromPoints(hPoints1),
-      new THREE.LineBasicMaterial({ color: 0xf5d77f, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending })
-    ));
-    helixGroup.add(new THREE.Line(
-      new THREE.BufferGeometry().setFromPoints(hPoints2),
-      new THREE.LineBasicMaterial({ color: 0xc4152d, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending })
-    ));
-    scene.add(helixGroup);
-
-    // Orbiting obsidian/gold crystal shards
-    const vaultShards = [];
-    for (let i = 0; i < 6; i++) {
-      const sGeo = new THREE.OctahedronGeometry(0.11 + (i % 2) * 0.04, 0);
-      const sMesh = new THREE.Mesh(
-        sGeo,
-        new THREE.MeshStandardMaterial({
-          color: i % 2 === 0 ? 0xf5d77f : 0xc4152d,
-          metalness: 0.92, roughness: 0.14,
-          emissive: i % 2 === 0 ? 0x4a3406 : 0x5c0612, emissiveIntensity: 0.65
-        })
-      );
-      sMesh.add(new THREE.LineSegments(
-        new THREE.EdgesGeometry(sGeo),
-        new THREE.LineBasicMaterial({ color: 0xfff0b8, transparent: true, opacity: 0.7 })
-      ));
-      scene.add(sMesh);
-      vaultShards.push({ mesh: sMesh, angle: (i / 6) * Math.PI * 2, radius: 2.35 + (i % 2) * 0.35, y: 0.8 + (i % 3) * 0.7 });
-    }
-
-    // Expanding pulse rings on the obsidian floor
-    const pulseRings = [];
-    for (let i = 0; i < 2; i++) {
-      const pr = new THREE.Mesh(
-        new THREE.TorusGeometry(1.6, 0.012, 10, 96),
-        new THREE.MeshBasicMaterial({ color: i === 0 ? 0xd4af37 : 0xc4152d, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false })
-      );
-      pr.rotation.x = Math.PI / 2;
-      pr.position.y = 0.012;
-      scene.add(pr);
-      pulseRings.push({ mesh: pr, phase: i * 0.5 });
-    }
 
 
 
@@ -2496,22 +2456,6 @@
       diamond.position.y = 3.08 + Math.sin(t * 1.8) * 0.07;
       astro1.rotation.z = t * 0.22;
       astro2.rotation.z = -t * 0.16;
-
-      helixGroup.rotation.y = t * 0.38;
-      volBeam.material.opacity = 0.045 + Math.sin(t * 1.9) * 0.018;
-      vaultShards.forEach((s, idx) => {
-        const ang = s.angle + t * (idx % 2 === 0 ? 0.34 : -0.26);
-        s.mesh.position.set(Math.cos(ang) * s.radius, s.y + Math.sin(t * 1.7 + idx) * 0.22, Math.sin(ang) * s.radius);
-        s.mesh.rotation.y = t * 1.1;
-        s.mesh.rotation.x = t * 0.55;
-      });
-      pulseRings.forEach((pr) => {
-        const u = (t * 0.28 + pr.phase) % 1;
-        const sc = 1.0 + u * 2.2;
-        pr.mesh.scale.set(sc, sc, 1);
-        pr.mesh.material.opacity = (1 - u) * 0.42;
-      });
-
 
       const pulse = 0.65 + Math.sin(t * 2.2) * 0.35;
       ringMat1.color.setRGB(0.55 * pulse + 0.12, 0.03, 0.08 * pulse);
