@@ -529,20 +529,40 @@
       color: rgba(245, 215, 127, 0.85);
     }
 
+    .vp-casino-layer { z-index: 8; }
     .vp-rose {
       position: absolute; left: 50%; top: 50%;
-      width: 44px; height: 44px; border-radius: 50%;
+      width: 78px; height: 78px; border-radius: 50%;
+      z-index: 10;
+      border: 1.5px solid rgba(245, 215, 127, 0.88);
       background:
-        radial-gradient(circle at 50% 50%, #fff0b8 0%, #e11d48 24%, #8f081a 56%, rgba(18, 4, 8, 0) 76%);
-      box-shadow: 0 0 22px rgba(196, 21, 45, 0.65);
+        radial-gradient(circle at 50% 50%,
+          #fff3c4 0%,
+          #ff2a55 24%,
+          #c4152d 52%,
+          #5c0612 78%,
+          #190409 100%);
+      box-shadow:
+        0 0 26px rgba(255, 42, 85, 0.92),
+        0 0 46px rgba(212, 175, 55, 0.55),
+        inset 0 0 18px rgba(255, 240, 184, 0.45);
       will-change: transform, opacity;
-      transform: translate3d(-50%, -50%, 0) scale(0.4);
-      opacity: 0;
+      transform: translate3d(-50%, -50%, 0) scale(0.75);
+      opacity: 1;
     }
     .vp-rose::before {
-      content: ''; position: absolute; inset: 7px; border-radius: 50%;
-      border: 1.5px solid rgba(245, 215, 127, 0.65);
-      transform: rotate(22deg);
+      content: '❀';
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 40px; line-height: 1;
+      color: #fff0b8;
+      text-shadow: 0 0 14px rgba(196, 21, 45, 0.95), 0 0 6px #050507;
+    }
+    .vp-rose::after {
+      content: '';
+      position: absolute; inset: 9px; border-radius: 50%;
+      border: 1.5px dashed rgba(255, 240, 184, 0.85);
+      pointer-events: none;
     }
 
     .vp-chip {
@@ -565,12 +585,15 @@
       animation: vpCasinoOpen 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
     #vault-portal-entry.opened .vp-poker-card,
-    #vault-portal-entry.opened .vp-rose,
+    #vault-portal-entry.opened .vp-rose { opacity: 0; transition: opacity 0.25s ease; }
+    #vault-portal-entry:not(.opened) .vp-rose { opacity: 1; }
+    #vault-portal-entry.opened .vp-poker-card,
     #vault-portal-entry.opened .vp-chip,
     #vault-portal-entry.opened .vp-suit { opacity: 0; }
     @keyframes vpCasinoOpen {
-      0%   { opacity: 0.95; transform: translate3d(-50%, -50%, 0) rotate(0deg) scale(0.55); }
-      100% { opacity: 0; transform: translate3d(calc(-50% + var(--tx, 0px)), calc(-50% + var(--ty, 0px)), 0) rotate(var(--rot, 24deg)) scale(1.18); }
+      0%   { opacity: 1; transform: translate3d(-50%, -50%, 0) rotate(0deg) scale(0.72); }
+      72%  { opacity: 1; }
+      100% { opacity: 0.08; transform: translate3d(calc(-50% + var(--tx, 0px)), calc(-50% + var(--ty, 0px)), 0) rotate(var(--rot, 24deg)) scale(1.25); }
     }
 
     /* Portal / Exit (vault CLOSING: casino cards, roses & chips converge smoothly to the lock) */
@@ -586,9 +609,152 @@
       animation: vpCasinoClose 0.86s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
     @keyframes vpCasinoClose {
-      0%   { opacity: 0.2; transform: translate3d(calc(-50% + var(--tx, 0px)), calc(-50% + var(--ty, 0px)), 0) rotate(var(--rot, -20deg)) scale(1.22); }
-      60%  { opacity: 0.95; }
-      100% { opacity: 0; transform: translate3d(-50%, -50%, 0) rotate(0deg) scale(0.35); }
+      0%   { opacity: 0.85; transform: translate3d(calc(-50% + var(--tx, 0px)), calc(-50% + var(--ty, 0px)), 0) rotate(var(--rot, -20deg)) scale(1.22); }
+      70%  { opacity: 1; }
+      100% { opacity: 0.15; transform: translate3d(-50%, -50%, 0) rotate(0deg) scale(0.55); }
+    }
+
+  
+    /* --- MORETTI v11 PLAYING-CARD HOLOGRAM LAYOUT --- */
+    #holo-card {
+      width: 316px;
+      border-radius: 18px;
+      padding: 18px 18px 16px;
+      border: 1.5px solid rgba(245, 215, 127, 0.85);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(196, 21, 45, 0.24), transparent 62%),
+        linear-gradient(165deg, rgba(18, 8, 13, 0.96), rgba(6, 6, 10, 0.98));
+      box-shadow:
+        0 26px 64px rgba(0, 0, 0, 0.92),
+        0 0 32px rgba(212, 175, 55, 0.24),
+        inset 0 0 0 1px rgba(196, 21, 45, 0.35);
+    }
+    #holo-card::before {
+      content: attr(data-suit);
+      position: absolute; top: 10px; left: 14px;
+      font-family: 'Cinzel', serif; font-size: 13px; font-weight: 700;
+      color: rgba(245, 215, 127, 0.85); pointer-events: none; z-index: 3;
+    }
+    #holo-card::after {
+      content: attr(data-suit);
+      position: absolute; bottom: 10px; right: 14px;
+      font-family: 'Cinzel', serif; font-size: 13px; font-weight: 700;
+      color: rgba(245, 215, 127, 0.85); transform: rotate(180deg);
+      pointer-events: none; z-index: 3;
+    }
+    .holo-card-frame {
+      position: relative; z-index: 2;
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      border-radius: 13px;
+      padding: 13px 13px 12px;
+      background: rgba(7, 6, 10, 0.55);
+    }
+    #holo-card .holo-avatar {
+      width: 62px; height: 62px;
+      border: 2px solid var(--gold-bright);
+      background: radial-gradient(circle at 35% 30%, rgba(196, 21, 45, 0.72), rgba(10, 6, 9, 0.98));
+      box-shadow: 0 0 22px rgba(212, 175, 55, 0.42), inset 0 0 12px rgba(0, 0, 0, 0.65);
+    }
+    #holo-card .holo-name {
+      font-size: 19px; letter-spacing: 0.22em; color: #fff0b8;
+    }
+    #holo-card .holo-name-stack .btn.primary {
+      padding: 6px 14px; font-size: 9.5px; letter-spacing: 0.16em;
+      border-radius: 7px; margin-top: 2px;
+    }
+    #holo-card .holo-meta {
+      justify-content: flex-start;
+      padding-top: 10px; margin-top: 12px;
+      border-top: 1px solid rgba(212, 175, 55, 0.34);
+    }
+    #holo-card .holo-note {
+      margin-top: 6px; letter-spacing: 0.18em; color: rgba(245, 215, 127, 0.82);
+    }
+    #holo-card .holo-cta .btn {
+      border-radius: 9px; padding: 8px 12px; letter-spacing: 0.16em;
+    }
+
+  
+    /* --- MORETTI v12 LUXURY, CHOREOGRAPHY, WAX SEAL & INTERACTIVE POLISH --- */
+    #vignette-grain {
+      position: fixed; inset: 0; pointer-events: none; z-index: 4;
+      background:
+        radial-gradient(circle at 50% 44%, transparent 48%, rgba(5, 5, 7, 0.42) 78%, rgba(3, 3, 5, 0.86) 100%),
+        repeating-radial-gradient(circle at 20% 30%, rgba(245, 215, 127, 0.025) 0 1px, transparent 1px 4px);
+      mix-blend-mode: normal;
+    }
+    .brand h1 {
+      position: relative; overflow: hidden;
+    }
+    .brand h1::after {
+      content: ''; position: absolute; top: 0; bottom: 0; left: -65%; width: 42%;
+      background: linear-gradient(90deg, transparent, rgba(255, 240, 184, 0.34), transparent);
+      transform: skewX(-24deg);
+      animation: morettiSheen 7.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes morettiSheen {
+      0%, 72% { left: -65%; opacity: 0; }
+      82% { opacity: 1; }
+      100% { left: 135%; opacity: 0; }
+    }
+    .stat-val, #np-cur, #focus-label, .holo-note {
+      font-variant-numeric: tabular-nums;
+    }
+    .vp-wax-seal {
+      position: fixed; left: 50%; top: 50%; z-index: 12; pointer-events: none;
+      width: 96px; height: 96px; border-radius: 50%;
+      transform: translate3d(-50%, -50%, 0) scale(0.75) rotate(0deg);
+      border: 1.5px solid rgba(245, 215, 127, 0.92);
+      background: radial-gradient(circle at 35% 30%, rgba(196, 21, 45, 0.88), rgba(14, 5, 8, 0.97) 72%);
+      box-shadow: 0 0 34px rgba(196, 21, 45, 0.72), inset 0 0 18px rgba(245, 215, 127, 0.35);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Cinzel', serif; font-size: 34px; font-weight: 800; color: #fff0b8;
+      opacity: 0;
+      transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.45s ease;
+    }
+    .vp-wax-seal::before {
+      content: ''; position: absolute; inset: -9px; border-radius: 50%;
+      border: 1px dashed rgba(245, 215, 127, 0.68);
+    }
+    #portal-transition.active .vp-wax-seal,
+    #vault-portal-exit.active .vp-wax-seal {
+      opacity: 1;
+      transform: translate3d(-50%, -50%, 0) scale(1.06) rotate(180deg);
+    }
+    #vault-portal-entry:not(.opened) .vp-wax-seal {
+      opacity: 0.95;
+      transform: translate3d(-50%, -50%, 0) scale(1) rotate(0deg);
+    }
+    #vault-portal-entry.opened .vp-wax-seal {
+      opacity: 0;
+      transform: translate3d(-50%, -50%, 0) scale(1.45) rotate(120deg);
+    }
+    /* Staggered choreography for open vs seal */
+    #portal-transition.active .vp-laser { transition-delay: 0.04s; }
+    #portal-transition.active .vp-poker-card,
+    #portal-transition.active .vp-rose,
+    #portal-transition.active .vp-chip { animation-delay: 0.12s; }
+    #vault-portal-exit.active .vp-door { transition-delay: 0.14s; }
+    /* Invite pass verified pill */
+    #invite-pass-badge {
+      position: fixed; left: 50%; top: 102px; transform: translateX(-50%) translateY(-8px);
+      z-index: 35; pointer-events: none; opacity: 0;
+      padding: 5px 14px; border-radius: 999px;
+      border: 1px solid rgba(245, 215, 127, 0.78);
+      background: rgba(14, 7, 11, 0.92);
+      font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.24em;
+      color: #fff0b8; box-shadow: 0 0 22px rgba(196, 21, 45, 0.45);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+    #invite-pass-badge.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    @media (prefers-reduced-motion: reduce) {
+      .brand h1::after, .vp-hex, .vp-diamond, .vp-poker-card, .vp-rose, .vp-chip, .vp-wax-seal {
+        animation: none !important;
+      }
+      #portal-transition, #vault-portal-entry, #vault-portal-exit {
+        transition: opacity 0.28s ease !important;
+      }
     }
 
   </style>
@@ -616,6 +782,8 @@
   <div id="falling-cards-bg" aria-hidden="true"></div>
   <div id="scene-host"></div>
   <div id="overhead-spotlight" aria-hidden="true"></div>
+  <div id="vignette-grain" aria-hidden="true"></div>
+  <div id="invite-pass-badge" aria-live="polite">SEAT VERIFIED</div>
   <div id="toast"></div>
 
   <header class="topbar">
@@ -635,7 +803,7 @@
     </div>
   </header>
 
-  <aside id="holo-card" aria-live="polite">
+  <aside id="holo-card" data-suit="♠" aria-live="polite">
     <div class="holo-scan"></div>
     <div class="holo-top">
       <div class="holo-avatar" id="holo-avatar">M</div>
@@ -752,6 +920,7 @@
       }
     }
     function navigateTo(url, label) {
+      window.morettiPlayPreset?.('seal');
       if (portalBusy) return;
       portalBusy = true;
       const fromUrl = resolveMemberFromUrl(url);
@@ -1264,6 +1433,10 @@
     // Line spotlight controls
     function setLineFilter(line) {
       activeLineFilter = line;
+      if (typeof sideFillL !== 'undefined' && typeof sideFillR !== 'undefined') {
+        sideFillL.color.setHex(line === 'cllein' ? 0xf5d77f : 0xd4af37);
+        sideFillR.color.setHex(line === 'iyennie' ? 0xf472b6 : 0xc4152d);
+      }
       document.querySelectorAll('[data-line]').forEach((b) => b.classList.toggle('active', b.dataset.line === line));
     }
     document.querySelectorAll('[data-line]').forEach((b) => b.addEventListener('click', () => setLineFilter(b.dataset.line)));
@@ -1339,10 +1512,14 @@
         nameProfLink.style.display = showCta ? 'inline-flex' : 'none';
       }
       document.getElementById('holo-share-btn').onclick = () => copySeatLink(slug);
+      
+      const suitMap = { cllein: '♠', iyennie: '♥', winter: '♦', summer: '♣', bren: '♠', pasipik: '♦', rich: '♣', tram: '♥', yoshi: '♠', andi: '♣', aje: '♥', denver: '♦' };
+      if (holoCard) holoCard.dataset.suit = suitMap[slug] || (p.line === 'cllein' ? '♠' : '♥');
       holoCard.classList.add('show');
     }
 
     function selectSeat(slug) {
+      window.morettiPlayPreset?.('chip');
       const entry = seatEntries.find((s) => s.member.slug === slug);
       if (!entry) return;
       selectedMember = entry.member;
@@ -1480,6 +1657,60 @@
 
     const initialSeat = new URLSearchParams(location.search).get('seat');
     if (initialSeat && PROFILES[initialSeat]) setTimeout(() => selectSeat(initialSeat), 220);
+
+    
+    // v12: Cursor-reactive spotlight & grid parallax + WebAudio felt/seal presets + invite pass
+    (() => {
+      const spot = document.getElementById('overhead-spotlight');
+      let targetX = 0, curX = 0;
+      window.addEventListener('pointermove', (e) => {
+        targetX = ((e.clientX / Math.max(1, window.innerWidth)) - 0.5) * 28;
+      }, { passive: true });
+      function tickParallax() {
+        curX += (targetX - curX) * 0.08;
+        if (spot) spot.style.transform = `translateX(calc(-50% + ${curX.toFixed(1)}px))`;
+        document.querySelectorAll('.vp-grid-lines').forEach((g) => {
+          g.style.transform = `translate3d(${(curX * 0.35).toFixed(1)}px, 0, 0)`;
+        });
+        requestAnimationFrame(tickParallax);
+      }
+      tickParallax();
+
+      window.morettiPlayPreset = function(kind) {
+        if (!sfxEnabled) return;
+        try {
+          audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          if (kind === 'chip') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(1180, now);
+            osc.frequency.exponentialRampToValueAtTime(520, now + 0.055);
+            gain.gain.setValueAtTime(0.035, now);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.07);
+          } else if (kind === 'seal') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(135, now);
+            osc.frequency.exponentialRampToValueAtTime(48, now + 0.28);
+            gain.gain.setValueAtTime(0.06, now);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.3);
+          } else {
+            return;
+          }
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now); osc.stop(now + 0.32);
+        } catch (_) {}
+      };
+
+      const qpSeat = new URLSearchParams(location.search).get('seat') || new URLSearchParams(location.search).get('member');
+      const badge = document.getElementById('invite-pass-badge');
+      if (qpSeat && badge) {
+        badge.textContent = `SEAT VERIFIED // ${qpSeat.toUpperCase()}`;
+        requestAnimationFrame(() => badge.classList.add('show'));
+        setTimeout(() => badge.classList.remove('show'), 3200);
+      }
+    })();
 
     const clock = new THREE.Clock();
     function animate() {
