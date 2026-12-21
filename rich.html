@@ -1486,10 +1486,248 @@
       transform: translate3d(-50%, -50%, 0) scale(1.45);
     }
 
+  
+    /* --- MORETTI v21 ROSES-ONLY TRANSITION (NO DOORS, NO RINGS, NO GRID, NO LASERS, NO CHIPS, NO SEAL) --- */
+    #portal-transition .portal-door,
+    #portal-transition .portal-ring,
+    #portal-transition .portal-crest,
+    #portal-transition .vp-sweep,
+    #portal-transition .vp-halo,
+    #portal-transition .vp-grid-lines,
+    #portal-transition .vp-laser,
+    #portal-transition .vp-shapes,
+    #portal-transition .vp-hex,
+    #portal-transition .vp-diamond,
+    #portal-transition .vp-chip,
+    #portal-transition .vp-poker-card,
+    #portal-transition .vp-wax-seal,
+    #vault-portal-entry .vp-door,
+    #vault-portal-entry .vp-exit-crest,
+    #vault-portal-entry .vp-grid-lines,
+    #vault-portal-entry .vp-laser,
+    #vault-portal-entry .vp-shapes,
+    #vault-portal-entry .vp-hex,
+    #vault-portal-entry .vp-diamond,
+    #vault-portal-entry .vp-chip,
+    #vault-portal-entry .vp-poker-card,
+    #vault-portal-entry .vp-wax-seal,
+    #vault-portal-exit .vp-exit-door,
+    #vault-portal-exit .vp-exit-ring,
+    #vault-portal-exit .vp-exit-crest,
+    #vault-portal-exit .vp-sweep,
+    #vault-portal-exit .vp-halo,
+    #vault-portal-exit .vp-grid-lines,
+    #vault-portal-exit .vp-laser,
+    #vault-portal-exit .vp-shapes,
+    #vault-portal-exit .vp-hex,
+    #vault-portal-exit .vp-diamond,
+    #vault-portal-exit .vp-chip,
+    #vault-portal-exit .vp-poker-card,
+    #vault-portal-exit .vp-wax-seal {
+      display: none !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    #portal-transition,
+    #vault-portal-entry,
+    #vault-portal-exit {
+      background: transparent !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+
+    .vp-holo-roses {
+      position: fixed !important;
+      inset: 0 !important;
+      pointer-events: none !important;
+      z-index: 150 !important;
+      overflow: hidden !important;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    #portal-transition.active .vp-holo-roses,
+    #vault-portal-exit.active .vp-holo-roses,
+    #vault-portal-entry:not(.opened) .vp-holo-roses {
+      opacity: 1 !important;
+    }
+
+    .vp-holo-rose-img {
+      position: absolute !important;
+      left: 50% !important;
+      top: 50% !important;
+      width: clamp(240px, 32vmax, 440px) !important;
+      height: clamp(240px, 32vmax, 440px) !important;
+      opacity: 0.72 !important;
+      mix-blend-mode: screen !important;
+      filter: drop-shadow(0 0 26px rgba(255, 42, 85, 0.72)) !important;
+      will-change: transform, opacity;
+      transform: translate3d(-50%, -50%, 0) scale(0.75);
+    }
+
+    #vault-portal-entry:not(.opened) .vp-holo-rose-img.r1 {
+      animation: roseDriftOut1 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    #vault-portal-entry:not(.opened) .vp-holo-rose-img.r2 {
+      animation: roseDriftOut2 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    #vault-portal-entry:not(.opened) .vp-holo-rose-img.r3 {
+      animation: roseDriftOut3 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    #vault-portal-entry:not(.opened) .vp-holo-rose-img.r4 {
+      animation: roseDriftOut4 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    #portal-transition.active .vp-holo-rose-img.r1,
+    #vault-portal-exit.active .vp-holo-rose-img.r1 {
+      animation: roseDriftIn1 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    #portal-transition.active .vp-holo-rose-img.r2,
+    #vault-portal-exit.active .vp-holo-rose-img.r2 {
+      animation: roseDriftIn2 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    #portal-transition.active .vp-holo-rose-img.r3,
+    #vault-portal-exit.active .vp-holo-rose-img.r3 {
+      animation: roseDriftIn3 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    #portal-transition.active .vp-holo-rose-img.r4,
+    #vault-portal-exit.active .vp-holo-rose-img.r4 {
+      animation: roseDriftIn4 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    #vault-portal-entry.opened .vp-holo-roses {
+      opacity: 0 !important;
+      transition: opacity 0.35s ease;
+    }
+
+    @keyframes roseDriftOut1 {
+      0%   { opacity: 0.92; transform: translate3d(-50%, -50%, 0) rotate(0deg) scale(0.8); }
+      100% { opacity: 0;    transform: translate3d(calc(-50% - 36vw), calc(-50% - 24vh), 0) rotate(-32deg) scale(1.25); }
+    }
+    @keyframes roseDriftOut2 {
+      0%   { opacity: 0.92; transform: translate3d(-50%, -50%, 0) rotate(0deg) scale(0.8); }
+      100% { opacity: 0;    transform: translate3d(calc(-50% + 36vw), calc(-50% - 22vh), 0) rotate(34deg) scale(1.22); }
+    }
+    @keyframes roseDriftOut3 {
+      0%   { opacity: 0.92; transform: translate3d(-50%, -50%, 0) rotate(0deg) scale(0.8); }
+      100% { opacity: 0;    transform: translate3d(calc(-50% - 34vw), calc(-50% + 26vh), 0) rotate(28deg) scale(1.28); }
+    }
+    @keyframes roseDriftOut4 {
+      0%   { opacity: 0.92; transform: translate3d(-50%, -50%, 0) rotate(0deg) scale(0.8); }
+      100% { opacity: 0;    transform: translate3d(calc(-50% + 34vw), calc(-50% + 24vh), 0) rotate(-30deg) scale(1.25); }
+    }
+
+    @keyframes roseDriftIn1 {
+      0%   { opacity: 0.1;  transform: translate3d(calc(-50% - 36vw), calc(-50% - 24vh), 0) rotate(-32deg) scale(1.25); }
+      65%  { opacity: 0.9; }
+      100% { opacity: 0.25; transform: translate3d(-50%, -50%, 0) rotate(0deg) scale(0.75); }
+    }
+    @keyframes roseDriftIn2 {
+      0%   { opacity: 0.1;  transform: translate3d(calc(-50% + 36vw), calc(-50% - 22vh), 0) rotate(34deg) scale(1.22); }
+      65%  { opacity: 0.9; }
+      100% { opacity: 0.25; transform: translate3d(-50%, -50%, 0) rotate(0deg) scale(0.75); }
+    }
+    @keyframes roseDriftIn3 {
+      0%   { opacity: 0.1;  transform: translate3d(calc(-50% - 34vw), calc(-50% + 26vh), 0) rotate(28deg) scale(1.28); }
+      65%  { opacity: 0.9; }
+      100% { opacity: 0.25; transform: translate3d(-50%, -50%, 0) rotate(0deg) scale(0.75); }
+    }
+    @keyframes roseDriftIn4 {
+      0%   { opacity: 0.1;  transform: translate3d(calc(-50% + 34vw), calc(-50% + 24vh), 0) rotate(-30deg) scale(1.25); }
+      65%  { opacity: 0.9; }
+      100% { opacity: 0.25; transform: translate3d(-50%, -50%, 0) rotate(0deg) scale(0.75); }
+    }
+
+  
+    /* --- MORETTI v22 DOORKNOB CREST & SMALL-CIRCLE CLEANUP --- */
+    #portal-transition .vp-chip,
+    #vault-portal-entry .vp-chip,
+    #vault-portal-exit .vp-chip,
+    .vp-chip {
+      display: none !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    .vp-knob-crest {
+      position: fixed !important;
+      left: 50% !important;
+      top: 50% !important;
+      width: 112px !important;
+      height: 112px !important;
+      margin: -56px 0 0 -56px !important;
+      border-radius: 50% !important;
+      border: 2px solid rgba(245, 215, 127, 0.92) !important;
+      background:
+        radial-gradient(circle at 35% 30%, rgba(255, 240, 184, 0.25), rgba(127, 10, 26, 0.72) 56%, rgba(8, 7, 12, 0.96) 100%) !important;
+      box-shadow:
+        0 0 28px rgba(212, 175, 55, 0.45),
+        0 0 54px rgba(196, 21, 45, 0.55),
+        inset 0 0 18px rgba(245, 215, 127, 0.28) !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      pointer-events: none !important;
+      z-index: 160 !important;
+      opacity: 0;
+      transform: rotate(0deg) scale(0.92);
+      will-change: transform, opacity;
+    }
+    .vp-knob-crest::before {
+      content: 'M';
+      font-family: 'Cinzel', serif;
+      font-size: 44px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      background: linear-gradient(180deg, #fff0b8 0%, #d4af37 52%, #9e0c21 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 14px rgba(245, 215, 127, 0.55));
+    }
+    .vp-knob-crest::after {
+      content: '';
+      position: absolute;
+      inset: 8px;
+      border-radius: 50%;
+      border: 1px solid rgba(245, 215, 127, 0.42);
+      pointer-events: none;
+    }
+
+    /* Turning like a doorknob when opening */
+    #vault-portal-entry:not(.opened) .vp-knob-crest {
+      opacity: 1 !important;
+      animation: knobTurnOpen 1.02s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    #vault-portal-entry.opened .vp-knob-crest {
+      opacity: 0 !important;
+      transform: rotate(155deg) scale(1.22);
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    }
+
+    /* Subtle counter-turn when closing/exiting */
+    #portal-transition.active .vp-knob-crest,
+    #vault-portal-exit.active .vp-knob-crest {
+      opacity: 1 !important;
+      animation: knobTurnClose 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes knobTurnOpen {
+      0%   { opacity: 1; transform: rotate(-28deg) scale(0.95); }
+      35%  { opacity: 1; transform: rotate(24deg)  scale(1.04); }
+      100% { opacity: 0; transform: rotate(155deg) scale(1.24); }
+    }
+    @keyframes knobTurnClose {
+      0%   { opacity: 0.2; transform: rotate(120deg) scale(1.15); }
+      65%  { opacity: 1;   transform: rotate(18deg)  scale(1.02); }
+      100% { opacity: 0.9; transform: rotate(0deg)    scale(0.96); }
+    }
+
   </style>
 </head>
 <body>
   <div id="vault-portal-entry" aria-hidden="true">
+    <div class="vp-knob-crest" aria-hidden="true"></div>
     <div class="vp-holo-roses" aria-hidden="true"><img class="vp-holo-rose-img r1" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'%3E%3Cdefs%3E%3CradialGradient id='glow' cx='50%25' cy='50%25' r='52%25'%3E%3Cstop offset='0%25' stop-color='%23fff0b8' stop-opacity='0.55'/%3E%3Cstop offset='32%25' stop-color='%23ff2a55' stop-opacity='0.78'/%3E%3Cstop offset='68%25' stop-color='%239b0b22' stop-opacity='0.42'/%3E%3Cstop offset='100%25' stop-color='%23050507' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='120' cy='120' r='108' fill='url(%23glow)'/%3E%3Cg fill='none' stroke='%23ff6b88' stroke-width='2.6' opacity='0.92'%3E%3Cpath d='M120 22 C164 46, 202 84, 196 128 C190 174, 154 208, 120 218 C86 208, 50 174, 44 128 C38 84, 76 46, 120 22 Z'/%3E%3Cpath d='M120 48 C150 66, 174 96, 170 128 C166 162, 144 186, 120 192 C96 186, 74 162, 70 128 C66 96, 90 66, 120 48 Z' stroke='%23f5d77f' stroke-width='1.8'/%3E%3Cpath d='M120 74 C138 88, 152 108, 150 128 C148 150, 134 164, 120 168 C106 164, 92 150, 90 128 C88 108, 102 88, 120 74 Z'/%3E%3Cpath d='M120 96 C132 106, 138 118, 136 128 C134 138, 128 146, 120 148 C112 146, 106 138, 104 128 C102 118, 108 106, 120 96 Z' stroke='%23fff0b8' stroke-width='1.7'/%3E%3C/g%3E%3C/svg%3E" alt="" /><img class="vp-holo-rose-img r2" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'%3E%3Cdefs%3E%3CradialGradient id='glow' cx='50%25' cy='50%25' r='52%25'%3E%3Cstop offset='0%25' stop-color='%23fff0b8' stop-opacity='0.55'/%3E%3Cstop offset='32%25' stop-color='%23ff2a55' stop-opacity='0.78'/%3E%3Cstop offset='68%25' stop-color='%239b0b22' stop-opacity='0.42'/%3E%3Cstop offset='100%25' stop-color='%23050507' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='120' cy='120' r='108' fill='url(%23glow)'/%3E%3Cg fill='none' stroke='%23ff6b88' stroke-width='2.6' opacity='0.92'%3E%3Cpath d='M120 22 C164 46, 202 84, 196 128 C190 174, 154 208, 120 218 C86 208, 50 174, 44 128 C38 84, 76 46, 120 22 Z'/%3E%3Cpath d='M120 48 C150 66, 174 96, 170 128 C166 162, 144 186, 120 192 C96 186, 74 162, 70 128 C66 96, 90 66, 120 48 Z' stroke='%23f5d77f' stroke-width='1.8'/%3E%3Cpath d='M120 74 C138 88, 152 108, 150 128 C148 150, 134 164, 120 168 C106 164, 92 150, 90 128 C88 108, 102 88, 120 74 Z'/%3E%3Cpath d='M120 96 C132 106, 138 118, 136 128 C134 138, 128 146, 120 148 C112 146, 106 138, 104 128 C102 118, 108 106, 120 96 Z' stroke='%23fff0b8' stroke-width='1.7'/%3E%3C/g%3E%3C/svg%3E" alt="" /><img class="vp-holo-rose-img r3" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'%3E%3Cdefs%3E%3CradialGradient id='glow' cx='50%25' cy='50%25' r='52%25'%3E%3Cstop offset='0%25' stop-color='%23fff0b8' stop-opacity='0.55'/%3E%3Cstop offset='32%25' stop-color='%23ff2a55' stop-opacity='0.78'/%3E%3Cstop offset='68%25' stop-color='%239b0b22' stop-opacity='0.42'/%3E%3Cstop offset='100%25' stop-color='%23050507' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='120' cy='120' r='108' fill='url(%23glow)'/%3E%3Cg fill='none' stroke='%23ff6b88' stroke-width='2.6' opacity='0.92'%3E%3Cpath d='M120 22 C164 46, 202 84, 196 128 C190 174, 154 208, 120 218 C86 208, 50 174, 44 128 C38 84, 76 46, 120 22 Z'/%3E%3Cpath d='M120 48 C150 66, 174 96, 170 128 C166 162, 144 186, 120 192 C96 186, 74 162, 70 128 C66 96, 90 66, 120 48 Z' stroke='%23f5d77f' stroke-width='1.8'/%3E%3Cpath d='M120 74 C138 88, 152 108, 150 128 C148 150, 134 164, 120 168 C106 164, 92 150, 90 128 C88 108, 102 88, 120 74 Z'/%3E%3Cpath d='M120 96 C132 106, 138 118, 136 128 C134 138, 128 146, 120 148 C112 146, 106 138, 104 128 C102 118, 108 106, 120 96 Z' stroke='%23fff0b8' stroke-width='1.7'/%3E%3C/g%3E%3C/svg%3E" alt="" /><img class="vp-holo-rose-img r4" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'%3E%3Cdefs%3E%3CradialGradient id='glow' cx='50%25' cy='50%25' r='52%25'%3E%3Cstop offset='0%25' stop-color='%23fff0b8' stop-opacity='0.55'/%3E%3Cstop offset='32%25' stop-color='%23ff2a55' stop-opacity='0.78'/%3E%3Cstop offset='68%25' stop-color='%239b0b22' stop-opacity='0.42'/%3E%3Cstop offset='100%25' stop-color='%23050507' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='120' cy='120' r='108' fill='url(%23glow)'/%3E%3Cg fill='none' stroke='%23ff6b88' stroke-width='2.6' opacity='0.92'%3E%3Cpath d='M120 22 C164 46, 202 84, 196 128 C190 174, 154 208, 120 218 C86 208, 50 174, 44 128 C38 84, 76 46, 120 22 Z'/%3E%3Cpath d='M120 48 C150 66, 174 96, 170 128 C166 162, 144 186, 120 192 C96 186, 74 162, 70 128 C66 96, 90 66, 120 48 Z' stroke='%23f5d77f' stroke-width='1.8'/%3E%3Cpath d='M120 74 C138 88, 152 108, 150 128 C148 150, 134 164, 120 168 C106 164, 92 150, 90 128 C88 108, 102 88, 120 74 Z'/%3E%3Cpath d='M120 96 C132 106, 138 118, 136 128 C134 138, 128 146, 120 148 C112 146, 106 138, 104 128 C102 118, 108 106, 120 96 Z' stroke='%23fff0b8' stroke-width='1.7'/%3E%3C/g%3E%3C/svg%3E" alt="" /></div>
     <div class="vp-casino-layer" data-vp-casino></div>
     <div class="vp-grid-lines"></div>
@@ -1505,6 +1743,7 @@
     </div>
   </div>
   <div id="vault-portal-exit" aria-hidden="true">
+    <div class="vp-knob-crest" aria-hidden="true"></div>
     <div class="vp-holo-roses" aria-hidden="true"><img class="vp-holo-rose-img r1" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'%3E%3Cdefs%3E%3CradialGradient id='glow' cx='50%25' cy='50%25' r='52%25'%3E%3Cstop offset='0%25' stop-color='%23fff0b8' stop-opacity='0.55'/%3E%3Cstop offset='32%25' stop-color='%23ff2a55' stop-opacity='0.78'/%3E%3Cstop offset='68%25' stop-color='%239b0b22' stop-opacity='0.42'/%3E%3Cstop offset='100%25' stop-color='%23050507' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='120' cy='120' r='108' fill='url(%23glow)'/%3E%3Cg fill='none' stroke='%23ff6b88' stroke-width='2.6' opacity='0.92'%3E%3Cpath d='M120 22 C164 46, 202 84, 196 128 C190 174, 154 208, 120 218 C86 208, 50 174, 44 128 C38 84, 76 46, 120 22 Z'/%3E%3Cpath d='M120 48 C150 66, 174 96, 170 128 C166 162, 144 186, 120 192 C96 186, 74 162, 70 128 C66 96, 90 66, 120 48 Z' stroke='%23f5d77f' stroke-width='1.8'/%3E%3Cpath d='M120 74 C138 88, 152 108, 150 128 C148 150, 134 164, 120 168 C106 164, 92 150, 90 128 C88 108, 102 88, 120 74 Z'/%3E%3Cpath d='M120 96 C132 106, 138 118, 136 128 C134 138, 128 146, 120 148 C112 146, 106 138, 104 128 C102 118, 108 106, 120 96 Z' stroke='%23fff0b8' stroke-width='1.7'/%3E%3C/g%3E%3C/svg%3E" alt="" /><img class="vp-holo-rose-img r2" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'%3E%3Cdefs%3E%3CradialGradient id='glow' cx='50%25' cy='50%25' r='52%25'%3E%3Cstop offset='0%25' stop-color='%23fff0b8' stop-opacity='0.55'/%3E%3Cstop offset='32%25' stop-color='%23ff2a55' stop-opacity='0.78'/%3E%3Cstop offset='68%25' stop-color='%239b0b22' stop-opacity='0.42'/%3E%3Cstop offset='100%25' stop-color='%23050507' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='120' cy='120' r='108' fill='url(%23glow)'/%3E%3Cg fill='none' stroke='%23ff6b88' stroke-width='2.6' opacity='0.92'%3E%3Cpath d='M120 22 C164 46, 202 84, 196 128 C190 174, 154 208, 120 218 C86 208, 50 174, 44 128 C38 84, 76 46, 120 22 Z'/%3E%3Cpath d='M120 48 C150 66, 174 96, 170 128 C166 162, 144 186, 120 192 C96 186, 74 162, 70 128 C66 96, 90 66, 120 48 Z' stroke='%23f5d77f' stroke-width='1.8'/%3E%3Cpath d='M120 74 C138 88, 152 108, 150 128 C148 150, 134 164, 120 168 C106 164, 92 150, 90 128 C88 108, 102 88, 120 74 Z'/%3E%3Cpath d='M120 96 C132 106, 138 118, 136 128 C134 138, 128 146, 120 148 C112 146, 106 138, 104 128 C102 118, 108 106, 120 96 Z' stroke='%23fff0b8' stroke-width='1.7'/%3E%3C/g%3E%3C/svg%3E" alt="" /><img class="vp-holo-rose-img r3" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'%3E%3Cdefs%3E%3CradialGradient id='glow' cx='50%25' cy='50%25' r='52%25'%3E%3Cstop offset='0%25' stop-color='%23fff0b8' stop-opacity='0.55'/%3E%3Cstop offset='32%25' stop-color='%23ff2a55' stop-opacity='0.78'/%3E%3Cstop offset='68%25' stop-color='%239b0b22' stop-opacity='0.42'/%3E%3Cstop offset='100%25' stop-color='%23050507' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='120' cy='120' r='108' fill='url(%23glow)'/%3E%3Cg fill='none' stroke='%23ff6b88' stroke-width='2.6' opacity='0.92'%3E%3Cpath d='M120 22 C164 46, 202 84, 196 128 C190 174, 154 208, 120 218 C86 208, 50 174, 44 128 C38 84, 76 46, 120 22 Z'/%3E%3Cpath d='M120 48 C150 66, 174 96, 170 128 C166 162, 144 186, 120 192 C96 186, 74 162, 70 128 C66 96, 90 66, 120 48 Z' stroke='%23f5d77f' stroke-width='1.8'/%3E%3Cpath d='M120 74 C138 88, 152 108, 150 128 C148 150, 134 164, 120 168 C106 164, 92 150, 90 128 C88 108, 102 88, 120 74 Z'/%3E%3Cpath d='M120 96 C132 106, 138 118, 136 128 C134 138, 128 146, 120 148 C112 146, 106 138, 104 128 C102 118, 108 106, 120 96 Z' stroke='%23fff0b8' stroke-width='1.7'/%3E%3C/g%3E%3C/svg%3E" alt="" /><img class="vp-holo-rose-img r4" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'%3E%3Cdefs%3E%3CradialGradient id='glow' cx='50%25' cy='50%25' r='52%25'%3E%3Cstop offset='0%25' stop-color='%23fff0b8' stop-opacity='0.55'/%3E%3Cstop offset='32%25' stop-color='%23ff2a55' stop-opacity='0.78'/%3E%3Cstop offset='68%25' stop-color='%239b0b22' stop-opacity='0.42'/%3E%3Cstop offset='100%25' stop-color='%23050507' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='120' cy='120' r='108' fill='url(%23glow)'/%3E%3Cg fill='none' stroke='%23ff6b88' stroke-width='2.6' opacity='0.92'%3E%3Cpath d='M120 22 C164 46, 202 84, 196 128 C190 174, 154 208, 120 218 C86 208, 50 174, 44 128 C38 84, 76 46, 120 22 Z'/%3E%3Cpath d='M120 48 C150 66, 174 96, 170 128 C166 162, 144 186, 120 192 C96 186, 74 162, 70 128 C66 96, 90 66, 120 48 Z' stroke='%23f5d77f' stroke-width='1.8'/%3E%3Cpath d='M120 74 C138 88, 152 108, 150 128 C148 150, 134 164, 120 168 C106 164, 92 150, 90 128 C88 108, 102 88, 120 74 Z'/%3E%3Cpath d='M120 96 C132 106, 138 118, 136 128 C134 138, 128 146, 120 148 C112 146, 106 138, 104 128 C102 118, 108 106, 120 96 Z' stroke='%23fff0b8' stroke-width='1.7'/%3E%3C/g%3E%3C/svg%3E" alt="" /></div>
     <div class="vp-casino-layer" data-vp-casino></div>
     <div class="vp-grid-lines"></div>
@@ -2982,27 +3221,7 @@
 
     <script>
       (function () {
-        function populateVaultShapes(container) {
-          if (!container || container.dataset.populated) return;
-          container.dataset.populated = '1';
-          const hexSpecs = [
-            { sz: 120, tx: '-26vw', ty: '-18vh', r: '12deg' },
-            { sz: 96,  tx: '26vw',  ty: '-16vh', r: '-18deg' },
-            { sz: 140, tx: '-22vw', ty: '22vh',  r: '24deg' },
-            { sz: 108, tx: '24vw',  ty: '20vh',  r: '-12deg' },
-            { sz: 84,  tx: '0vw',   ty: '-28vh', r: '6deg' },
-            { sz: 92,  tx: '0vw',   ty: '28vh',  r: '-8deg' }
-          ];
-          hexSpecs.forEach((s) => {
-            const el = document.createElement('div');
-            el.className = 'vp-hex';
-            el.style.width = s.sz + 'px';
-            el.style.height = s.sz + 'px';
-            el.style.setProperty('--tx', s.tx);
-            el.style.setProperty('--ty', s.ty);
-            el.style.setProperty('--r', s.r);
-            container.appendChild(el);
-          });
+        function populateVaultShapes(container) { /* roses-only transition */ });
           const diaSpecs = [
             { sz: 54, dx: '-18vw', dy: '-10vh' },
             { sz: 46, dx: '18vw',  dy: '12vh' },
@@ -3045,21 +3264,7 @@
             layer.appendChild(el);
           });
 
-          const chips = [
-            { tx: '-34vw', ty: '0vh',  rot: '90deg' },
-            { tx: '34vw',  ty: '0vh',  rot: '-90deg' },
-            { tx: '0vw',   ty: '-32vh', rot: '60deg' },
-            { tx: '0vw',   ty: '32vh',  rot: '-60deg' }
-          ];
-          chips.forEach((ch) => {
-            const el = document.createElement('div');
-            el.className = 'vp-chip';
-            el.style.setProperty('--tx', ch.tx);
-            el.style.setProperty('--ty', ch.ty);
-            el.style.setProperty('--rot', ch.rot);
-            layer.appendChild(el);
-          });
-        }
+          }
         document.querySelectorAll('[data-vp-casino]').forEach(populateCasinoTransition);
       })();
     </script>

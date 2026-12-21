@@ -20,27 +20,7 @@
 
     <script>
       (function () {
-        function populateVaultShapes(container) {
-          if (!container || container.dataset.populated) return;
-          container.dataset.populated = '1';
-          const hexSpecs = [
-            { sz: 120, tx: '-26vw', ty: '-18vh', r: '12deg' },
-            { sz: 96,  tx: '26vw',  ty: '-16vh', r: '-18deg' },
-            { sz: 140, tx: '-22vw', ty: '22vh',  r: '24deg' },
-            { sz: 108, tx: '24vw',  ty: '20vh',  r: '-12deg' },
-            { sz: 84,  tx: '0vw',   ty: '-28vh', r: '6deg' },
-            { sz: 92,  tx: '0vw',   ty: '28vh',  r: '-8deg' }
-          ];
-          hexSpecs.forEach((s) => {
-            const el = document.createElement('div');
-            el.className = 'vp-hex';
-            el.style.width = s.sz + 'px';
-            el.style.height = s.sz + 'px';
-            el.style.setProperty('--tx', s.tx);
-            el.style.setProperty('--ty', s.ty);
-            el.style.setProperty('--r', s.r);
-            container.appendChild(el);
-          });
+        function populateVaultShapes(container) { /* roses-only transition */ });
           const diaSpecs = [
             { sz: 54, dx: '-18vw', dy: '-10vh' },
             { sz: 46, dx: '18vw',  dy: '12vh' },
@@ -83,21 +63,7 @@
             layer.appendChild(el);
           });
 
-          const chips = [
-            { tx: '-34vw', ty: '0vh',  rot: '90deg' },
-            { tx: '34vw',  ty: '0vh',  rot: '-90deg' },
-            { tx: '0vw',   ty: '-32vh', rot: '60deg' },
-            { tx: '0vw',   ty: '32vh',  rot: '-60deg' }
-          ];
-          chips.forEach((ch) => {
-            const el = document.createElement('div');
-            el.className = 'vp-chip';
-            el.style.setProperty('--tx', ch.tx);
-            el.style.setProperty('--ty', ch.ty);
-            el.style.setProperty('--rot', ch.rot);
-            layer.appendChild(el);
-          });
-        }
+          }
         document.querySelectorAll('[data-vp-casino]').forEach(populateCasinoTransition);
       })();
     </script>
