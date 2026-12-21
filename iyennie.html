@@ -1068,10 +1068,124 @@
       opacity: 0.9; transform: translate(-50%, -50%) scale(2.15);
     }
 
+  
+    /* --- MORETTI v8 VAULT TRANSITION (HEXAGONS, DIAMONDS, LINES, OPEN/CLOSE DOORS) --- */
+    .vp-grid-lines {
+      position: fixed; inset: 0; pointer-events: none; z-index: 1;
+      background-image:
+        linear-gradient(to right, rgba(212,175,55,0.11) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(196,21,45,0.11) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: radial-gradient(circle at 50% 50%, rgba(0,0,0,0.95) 20%, rgba(0,0,0,0.15) 85%);
+      opacity: 0; transition: opacity 0.45s ease;
+    }
+    #portal-transition.active .vp-grid-lines,
+    #vault-portal-exit.active .vp-grid-lines,
+    #vault-portal-entry:not(.opened) .vp-grid-lines { opacity: 1; }
+
+    .vp-laser {
+      position: fixed; left: 0; right: 0; height: 1.5px; pointer-events: none; z-index: 4;
+      background: linear-gradient(90deg, transparent, rgba(245,215,127,0.92), rgba(196,21,45,0.95), transparent);
+      box-shadow: 0 0 18px rgba(245,215,127,0.75);
+      opacity: 0;
+    }
+    .vp-laser.top { top: 24%; transform: translateX(-40%) scaleX(0.3); }
+    .vp-laser.bot { bottom: 24%; transform: translateX(40%) scaleX(0.3); }
+    #portal-transition.active .vp-laser.top,
+    #vault-portal-exit.active .vp-laser.top {
+      opacity: 1; transform: translateX(0%) scaleX(1.15);
+      transition: transform 0.72s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease;
+    }
+    #portal-transition.active .vp-laser.bot,
+    #vault-portal-exit.active .vp-laser.bot {
+      opacity: 1; transform: translateX(0%) scaleX(1.15);
+      transition: transform 0.72s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease;
+    }
+
+    .vp-shapes {
+      position: fixed; inset: 0; pointer-events: none; z-index: 3; overflow: hidden;
+    }
+    .vp-hex, .vp-diamond {
+      position: absolute; left: 50%; top: 50%;
+      border: 1.25px solid rgba(245,215,127,0.78);
+      box-shadow: 0 0 22px rgba(196,21,45,0.45), inset 0 0 14px rgba(212,175,55,0.25);
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+    .vp-hex {
+      clip-path: polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);
+      background: radial-gradient(circle, rgba(196,21,45,0.18), rgba(5,5,7,0.12));
+    }
+    .vp-diamond {
+      transform: translate(-50%, -50%) rotate(45deg) scale(0.2);
+      background: linear-gradient(135deg, rgba(245,215,127,0.16), rgba(127,10,26,0.22));
+    }
+
+    /* Entry (vault OPENING: shapes expand outward, doors retract) */
+    #vault-portal-entry .vp-hex {
+      opacity: 0.85;
+      animation: vpHexOpen 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    #vault-portal-entry.opened .vp-hex { opacity: 0; }
+    @keyframes vpHexOpen {
+      0%   { opacity: 0.95; transform: translate(-50%, -50%) rotate(var(--r, 0deg)) scale(0.35); }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--tx, 0px)), calc(-50% + var(--ty, 0px))) rotate(calc(var(--r, 0deg) + 65deg)) scale(1.65); }
+    }
+
+    /* Portal / Exit (vault CLOSING: shapes & lines converge inward, doors seal shut) */
+    #portal-transition.active .vp-hex,
+    #vault-portal-exit.active .vp-hex {
+      opacity: 0.92;
+      animation: vpHexClose 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes vpHexClose {
+      0%   { opacity: 0.25; transform: translate(calc(-50% + var(--tx, 0px)), calc(-50% + var(--ty, 0px))) rotate(var(--r, 0deg)) scale(1.55); }
+      65%  { opacity: 0.95; }
+      100% { opacity: 0; transform: translate(-50%, -50%) rotate(calc(var(--r, 0deg) + 90deg)) scale(0.25); }
+    }
+
+    #portal-transition.active .vp-diamond,
+    #vault-portal-exit.active .vp-diamond {
+      opacity: 0.88;
+      animation: vpDiamondSnap 0.82s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes vpDiamondSnap {
+      0%   { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px))) rotate(45deg) scale(1.4); }
+      55%  { opacity: 0.95; }
+      100% { opacity: 0; transform: translate(-50%, -50%) rotate(225deg) scale(0.2); }
+    }
+
+    .vp-sweep {
+      position: fixed; inset: 0; pointer-events: none; z-index: 2;
+      background: conic-gradient(from 0deg at 50% 50%, transparent 0deg, rgba(245,215,127,0.18) 38deg, rgba(196,21,45,0.26) 74deg, transparent 140deg, rgba(212,175,55,0.16) 240deg, transparent 360deg);
+      opacity: 0; transform: scale(0.6) rotate(0deg);
+      transition: opacity 0.55s ease, transform 1.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #portal-transition.active .vp-sweep, #vault-portal-exit.active .vp-sweep {
+      opacity: 1; transform: scale(1.65) rotate(160deg);
+    }
+    .vp-halo {
+      position: fixed; left: 50%; top: 50%; width: 42vmax; height: 42vmax;
+      border-radius: 50%; pointer-events: none; z-index: 3;
+      transform: translate(-50%, -50%) scale(0.2);
+      border: 1px dashed rgba(245,215,127,0.55);
+      box-shadow: 0 0 40px rgba(196,21,45,0.35), inset 0 0 36px rgba(212,175,55,0.22);
+      opacity: 0;
+      transition: transform 1.05s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.6s ease;
+    }
+    #portal-transition.active .vp-halo, #vault-portal-exit.active .vp-halo {
+      opacity: 0.9; transform: translate(-50%, -50%) scale(2.15);
+    }
+
   </style>
 </head>
 <body>
   <div id="vault-portal-entry" aria-hidden="true">
+    <div class="vp-grid-lines"></div>
+    <div class="vp-laser top"></div>
+    <div class="vp-laser bot"></div>
+    <div class="vp-shapes" data-vp-shapes></div>
+
     <div class="vp-door left"></div>
     <div class="vp-door right"></div>
     <div class="vp-exit-crest" style="opacity:1;transform:translate(-50%,-50%) scale(1);">
@@ -1080,6 +1194,11 @@
     </div>
   </div>
   <div id="vault-portal-exit" aria-hidden="true">
+    <div class="vp-grid-lines"></div>
+    <div class="vp-laser top"></div>
+    <div class="vp-laser bot"></div>
+    <div class="vp-shapes" data-vp-shapes></div>
+
     <div class="vp-sweep"></div>
     <div class="vp-halo"></div>
     <div class="vp-exit-door left"></div>
@@ -2528,5 +2647,49 @@
     }));
     animate();
   </script>
+
+    <script>
+      (function () {
+        function populateVaultShapes(container) {
+          if (!container || container.dataset.populated) return;
+          container.dataset.populated = '1';
+          const hexSpecs = [
+            { sz: 120, tx: '-26vw', ty: '-18vh', r: '12deg' },
+            { sz: 96,  tx: '26vw',  ty: '-16vh', r: '-18deg' },
+            { sz: 140, tx: '-22vw', ty: '22vh',  r: '24deg' },
+            { sz: 108, tx: '24vw',  ty: '20vh',  r: '-12deg' },
+            { sz: 84,  tx: '0vw',   ty: '-28vh', r: '6deg' },
+            { sz: 92,  tx: '0vw',   ty: '28vh',  r: '-8deg' }
+          ];
+          hexSpecs.forEach((s) => {
+            const el = document.createElement('div');
+            el.className = 'vp-hex';
+            el.style.width = s.sz + 'px';
+            el.style.height = s.sz + 'px';
+            el.style.setProperty('--tx', s.tx);
+            el.style.setProperty('--ty', s.ty);
+            el.style.setProperty('--r', s.r);
+            container.appendChild(el);
+          });
+          const diaSpecs = [
+            { sz: 54, dx: '-18vw', dy: '-10vh' },
+            { sz: 46, dx: '18vw',  dy: '12vh' },
+            { sz: 38, dx: '16vw',  dy: '-14vh' },
+            { sz: 42, dx: '-16vw', dy: '16vh' }
+          ];
+          diaSpecs.forEach((d) => {
+            const el = document.createElement('div');
+            el.className = 'vp-diamond';
+            el.style.width = d.sz + 'px';
+            el.style.height = d.sz + 'px';
+            el.style.setProperty('--dx', d.dx);
+            el.style.setProperty('--dy', d.dy);
+            container.appendChild(el);
+          });
+        }
+        document.querySelectorAll('[data-vp-shapes]').forEach(populateVaultShapes);
+      })();
+    </script>
+
 </body>
 </html>

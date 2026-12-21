@@ -17,5 +17,49 @@
 </head>
 <body style="background:#050507;color:#e6c665;font-family:monospace;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;">
   ENTERING MORETTI VAULT...
+
+    <script>
+      (function () {
+        function populateVaultShapes(container) {
+          if (!container || container.dataset.populated) return;
+          container.dataset.populated = '1';
+          const hexSpecs = [
+            { sz: 120, tx: '-26vw', ty: '-18vh', r: '12deg' },
+            { sz: 96,  tx: '26vw',  ty: '-16vh', r: '-18deg' },
+            { sz: 140, tx: '-22vw', ty: '22vh',  r: '24deg' },
+            { sz: 108, tx: '24vw',  ty: '20vh',  r: '-12deg' },
+            { sz: 84,  tx: '0vw',   ty: '-28vh', r: '6deg' },
+            { sz: 92,  tx: '0vw',   ty: '28vh',  r: '-8deg' }
+          ];
+          hexSpecs.forEach((s) => {
+            const el = document.createElement('div');
+            el.className = 'vp-hex';
+            el.style.width = s.sz + 'px';
+            el.style.height = s.sz + 'px';
+            el.style.setProperty('--tx', s.tx);
+            el.style.setProperty('--ty', s.ty);
+            el.style.setProperty('--r', s.r);
+            container.appendChild(el);
+          });
+          const diaSpecs = [
+            { sz: 54, dx: '-18vw', dy: '-10vh' },
+            { sz: 46, dx: '18vw',  dy: '12vh' },
+            { sz: 38, dx: '16vw',  dy: '-14vh' },
+            { sz: 42, dx: '-16vw', dy: '16vh' }
+          ];
+          diaSpecs.forEach((d) => {
+            const el = document.createElement('div');
+            el.className = 'vp-diamond';
+            el.style.width = d.sz + 'px';
+            el.style.height = d.sz + 'px';
+            el.style.setProperty('--dx', d.dx);
+            el.style.setProperty('--dy', d.dy);
+            container.appendChild(el);
+          });
+        }
+        document.querySelectorAll('[data-vp-shapes]').forEach(populateVaultShapes);
+      })();
+    </script>
+
 </body>
 </html>
