@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MORETTI — Redirecting</title>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var slug = (params.get('member') || params.get('seat') || 'iyennie').toLowerCase().replace(/[^a-z0-9_-]/g, '');
+      var allowed = ['cllein','iyennie','winter','summer','bren','pasipik','rich','tram','yoshi','andi','aje','denver'];
+      if (allowed.indexOf(slug) === -1) slug = 'iyennie';
+      var admin = params.get('admin') === 'moretti' ? '?admin=moretti' : '';
+      window.location.replace('./' + slug + '.html' + admin);
+    })();
+  </script>
+</head>
+<body style="background:#050507;color:#e6c665;font-family:monospace;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;">
+  ENTERING MORETTI VAULT...
+</body>
+</html>

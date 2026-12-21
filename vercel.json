@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/vault.html",
+      "destination": "/iyennie.html"
+    }
+  ]
+}
