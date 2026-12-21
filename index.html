@@ -833,6 +833,36 @@
       transition: opacity 0.45s ease !important;
     }
 
+  
+    /* --- MORETTI v20 VISIBLE HOLOGRAM ROSES & IYENNIE-ONLY NOTE --- */
+    .vp-holo-roses {
+      position: fixed; inset: 0; pointer-events: none; z-index: 15; overflow: hidden;
+      opacity: 0; transition: opacity 0.35s ease;
+    }
+    #portal-transition.active .vp-holo-roses,
+    #vault-portal-exit.active .vp-holo-roses,
+    #vault-portal-entry:not(.opened) .vp-holo-roses {
+      opacity: 1;
+    }
+    .vp-holo-rose-img {
+      position: absolute; left: 50%; top: 50%;
+      width: clamp(260px, 34vmax, 460px); height: clamp(260px, 34vmax, 460px);
+      transform: translate3d(-50%, -50%, 0) scale(0.75);
+      opacity: 0.68;
+      mix-blend-mode: screen;
+      filter: drop-shadow(0 0 28px rgba(255, 42, 85, 0.72));
+      transition: transform 0.95s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.65s ease;
+      pointer-events: none;
+    }
+    .vp-holo-rose-img.r1 { transform: translate3d(calc(-50% - 30vw), calc(-50% - 18vh), 0) rotate(-18deg) scale(1.08); }
+    .vp-holo-rose-img.r2 { transform: translate3d(calc(-50% + 30vw), calc(-50% - 16vh), 0) rotate(20deg)  scale(1.04); }
+    .vp-holo-rose-img.r3 { transform: translate3d(calc(-50% - 28vw), calc(-50% + 22vh), 0) rotate(16deg)  scale(1.12); }
+    .vp-holo-rose-img.r4 { transform: translate3d(calc(-50% + 28vw), calc(-50% + 20vh), 0) rotate(-22deg) scale(1.08); }
+    #vault-portal-entry.opened .vp-holo-rose-img {
+      opacity: 0;
+      transform: translate3d(-50%, -50%, 0) scale(1.45);
+    }
+
   </style>
 </head>
 <body>
@@ -1578,7 +1608,10 @@
       document.getElementById('holo-bio').textContent = p.bio;
       document.getElementById('holo-handle').textContent = `${p.handle} • DC: ${p.discord || p.slug}`;
       const noteEl = document.getElementById('holo-note');
-      if (noteEl) noteEl.textContent = 'Isiah 60:22 | 111';
+      if (noteEl) {
+        if (slug === 'iyennie') { noteEl.textContent = 'Isiah 60:22 | 111'; noteEl.style.display = ''; }
+        else { noteEl.textContent = ''; noteEl.style.display = 'none'; }
+      }
       const dot = document.getElementById('holo-dot');
       dot.className = `status-dot status-${p.status}`;
       const cta = document.getElementById('holo-cta');
@@ -1860,7 +1893,7 @@
       controls.update();
       renderer.render(scene, camera);
     }
-    document.body.dataset.morettiVersion = 'moretti-v19-big-transparent-roses';
+    document.body.dataset.morettiVersion = 'moretti-v20-roses-and-note';
     animate();
   </script>
 
