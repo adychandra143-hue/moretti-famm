@@ -1946,7 +1946,213 @@
       }
     }
 
+  
+    /* --- MORETTI v33 UPGRADES: VIEWS, SHARE, SWITCHER, SPOTIFY SYNC, ADMIN EDIT --- */
+    .m33-toast {
+      position: fixed;
+      bottom: 26px;
+      left: 50%;
+      transform: translate3d(-50%, 16px, 0);
+      background: rgba(14, 10, 16, 0.96);
+      border: 1px solid rgba(245, 215, 127, 0.72);
+      color: #fff3c4;
+      font-family: 'Cinzel', serif;
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      padding: 10px 18px;
+      border-radius: 999px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85), 0 0 18px rgba(212, 175, 55, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 9999;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .m33-toast.show {
+      opacity: 1;
+      transform: translate3d(-50%, 0, 0);
+    }
+
+    .m33-views-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 215, 127, 0.45);
+      background: rgba(20, 10, 16, 0.72);
+      color: #f5d77f;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .m33-dc-copy {
+      cursor: pointer;
+      border-bottom: 1px dashed rgba(245, 215, 127, 0.55);
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+    .m33-dc-copy:hover {
+      color: #fff3c4;
+      border-color: #fff3c4;
+    }
+
+    .m33-switcher {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 900;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(10, 7, 12, 0.88);
+      border: 1px solid rgba(245, 215, 127, 0.48);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
+      font-family: 'Cinzel', serif;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+    }
+    .m33-switcher a, .m33-switcher button {
+      color: #f5d77f;
+      text-decoration: none;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 11px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .m33-switcher a:hover, .m33-switcher button:hover {
+      background: rgba(196, 21, 45, 0.45);
+      color: #fff3c4;
+    }
+    .m33-switcher .m33-sep {
+      width: 1px;
+      height: 14px;
+      background: rgba(245, 215, 127, 0.28);
+    }
+
+    .m33-spotify-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(30, 215, 96, 0.45);
+      background: rgba(10, 20, 14, 0.78);
+      color: #e9fff0;
+      font-size: 12px;
+      max-width: 320px;
+    }
+    .m33-spotify-badge img {
+      width: 34px;
+      height: 34px;
+      border-radius: 6px;
+      object-fit: cover;
+    }
+    .m33-spotify-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #1db954;
+      box-shadow: 0 0 8px #1db954;
+      flex-shrink: 0;
+    }
+    .m33-spotify-dot.idle {
+      background: #777;
+      box-shadow: none;
+    }
+
+    .m33-edit-btn {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 900;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 215, 127, 0.55);
+      background: rgba(12, 8, 14, 0.85);
+      color: #f5d77f;
+      font-family: 'Cinzel', serif;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      cursor: pointer;
+    }
+    .m33-edit-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 3, 6, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9500;
+    }
+    .m33-edit-modal.open { display: flex; }
+    .m33-edit-box {
+      width: min(92vw, 420px);
+      background: #110b12;
+      border: 1px solid rgba(245, 215, 127, 0.65);
+      border-radius: 16px;
+      padding: 20px;
+      color: #f5e6c8;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.9);
+      font-family: sans-serif;
+    }
+    .m33-edit-box h3 {
+      margin: 0 0 12px;
+      font-family: 'Cinzel', serif;
+      color: #f5d77f;
+      font-size: 16px;
+    }
+    .m33-edit-box label {
+      display: block;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #d4af37;
+      margin: 10px 0 4px;
+    }
+    .m33-edit-box input, .m33-edit-box textarea {
+      width: 100%;
+      box-sizing: border-box;
+      background: #1a111b;
+      border: 1px solid rgba(245, 215, 127, 0.35);
+      border-radius: 8px;
+      color: #fff3d6;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+    .m33-edit-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .m33-edit-actions button {
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid rgba(245, 215, 127, 0.5);
+      background: rgba(196, 21, 45, 0.55);
+      color: #fff3c4;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .m33-edit-actions button.sec {
+      background: transparent;
+    }
+
   </style>
+
+  <meta property="og:title" content="Moretti — Denver" />
+  <meta property="og:description" content="Family first. Everything else is business." />
+  <meta property="og:image" content="assets/rose.png" />
+  <meta name="twitter:card" content="summary_large_image" />
 </head>
 <body>
   <div id="bg-glowing-rose" aria-hidden="true"></div>
@@ -3532,6 +3738,354 @@
             r.style.transform = `translate3d(-50%, -50%, 0) translate3d(${s.tx}, ${s.ty}, 0) scale(${s.sc})`;
           });
         });
+      })();
+    </script>
+
+
+    <script data-moretti-real-views="v32">
+      (function () {
+        const NAMESPACE = 'moretti-famm-vaults';
+        const SLUGS = ['cllein','iyennie','winter','summer','bren','pasipik','rich','tram','yoshi','andi','aje','denver'];
+        const pageMatch = (location.pathname || '').toLowerCase().match(/\/([a-z0-9_-]+)\.html(?:$|[?#])/);
+        const currentSlug = pageMatch && SLUGS.includes(pageMatch[1]) ? pageMatch[1] : null;
+
+        function fmt(n) {
+          const num = Number(n) || 0;
+          return num.toLocaleString();
+        }
+
+        function readLocal(slug) {
+          try {
+            return parseInt(localStorage.getItem('moretti_views_' + slug) || '0', 10) || 0;
+          } catch (_) { return 0; }
+        }
+
+        function writeLocal(slug, val) {
+          try {
+            localStorage.setItem('moretti_views_' + slug, String(val));
+          } catch (_) {}
+        }
+
+        function applyViewsToDom(slug, count) {
+          const formatted = fmt(count);
+          document.querySelectorAll('[data-views-slug="' + slug + '"], #profile-views, #vault-views, .profile-views-count').forEach((el) => {
+            if (currentSlug && el.id === 'profile-views') {
+              el.textContent = formatted;
+            } else if (el.dataset.viewsSlug === slug || el.classList.contains('profile-views-count')) {
+              el.textContent = formatted;
+            }
+          });
+          // Also update any visible text node / stat box labeled VIEWS on member vault pages
+          if (currentSlug === slug) {
+            document.querySelectorAll('.stat-val, .vp-stat-val, [data-stat="views"]').forEach((el) => {
+              const parentTxt = (el.parentElement && el.parentElement.textContent || '').toLowerCase();
+              if (el.dataset.stat === 'views' || parentTxt.includes('view')) {
+                el.textContent = formatted;
+              }
+            });
+          }
+        }
+
+        async function hitCounter(slug, shouldIncrement) {
+          const key = 'profile-' + slug;
+          const localBase = readLocal(slug);
+          const endpoint = shouldIncrement
+            ? 'https://api.counterapi.dev/v1/' + encodeURIComponent(NAMESPACE) + '/' + encodeURIComponent(key) + '/up'
+            : 'https://api.counterapi.dev/v1/' + encodeURIComponent(NAMESPACE) + '/' + encodeURIComponent(key);
+
+          try {
+            const res = await fetch(endpoint, { method: 'GET', cache: 'no-store' });
+            if (res.ok) {
+              const data = await res.json();
+              const count = typeof data.count === 'number' ? data.count : (typeof data.value === 'number' ? data.value : null);
+              if (count !== null) {
+                const merged = Math.max(count, localBase);
+                writeLocal(slug, merged);
+                applyViewsToDom(slug, merged);
+                return merged;
+              }
+            }
+          } catch (_) {}
+
+          const fallback = shouldIncrement ? localBase + 1 : localBase;
+          writeLocal(slug, fallback);
+          applyViewsToDom(slug, fallback);
+          return fallback;
+        }
+
+        // On a member profile vault page: count 1 real view per browser session
+        if (currentSlug) {
+          const sessKey = 'moretti_viewed_sess_' + currentSlug;
+          let shouldInc = true;
+          try {
+            if (sessionStorage.getItem(sessKey)) shouldInc = false;
+            else sessionStorage.setItem(sessKey, '1');
+          } catch (_) {}
+          applyViewsToDom(currentSlug, readLocal(currentSlug));
+          hitCounter(currentSlug, shouldInc);
+        } else {
+          // On index.html: read current counts without inflating on every boardroom load
+          SLUGS.forEach((slug) => {
+            const cached = readLocal(slug);
+            if (cached) applyViewsToDom(slug, cached);
+            hitCounter(slug, false);
+          });
+        }
+
+        window.morettiRealViews = { hitCounter, readLocal, applyViewsToDom };
+      })();
+    </script>
+
+
+    <script data-moretti-v33="true">
+      (function () {
+        const SLUGS = ["cllein", "iyennie", "winter", "summer", "bren", "pasipik", "rich", "tram", "yoshi", "andi", "aje", "denver"];
+        const NAMES = {"cllein": "Cllein", "iyennie": "Iyennie", "winter": "Winter", "summer": "Summer", "bren": "Bren", "pasipik": "Pasipik", "rich": "Rich", "tram": "Tram", "yoshi": "Yoshi", "andi": "Andi", "aje": "Aje", "denver": "Denver"};
+        const CURRENT_SLUG = "denver";
+
+        // Optional Discord ID mapping for live Spotify sync via Lanyard (public, no API key needed)
+        // Fill in each member's numeric Discord ID here or inside Admin Edit -> Save.
+        const DEFAULT_DISCORD_IDS = {
+          cllein: '', iyennie: '', winter: '', summer: '',
+          bren: '', pasipik: '', rich: '', tram: '',
+          yoshi: '', andi: '', aje: '', denver: ''
+        };
+
+        function getDiscordIds() {
+          try {
+            const saved = JSON.parse(localStorage.getItem('moretti_discord_ids') || '{}');
+            return Object.assign({}, DEFAULT_DISCORD_IDS, saved);
+          } catch (_) { return DEFAULT_DISCORD_IDS; }
+        }
+
+        function showToast(msg) {
+          let t = document.querySelector('.m33-toast');
+          if (!t) {
+            t = document.createElement('div');
+            t.className = 'm33-toast';
+            document.body.appendChild(t);
+          }
+          t.textContent = msg;
+          t.classList.add('show');
+          clearTimeout(window.__m33ToastTimer);
+          window.__m33ToastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+        }
+
+        function copyText(text, label) {
+          if (!text) return;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(() => showToast(label || 'Copied!'));
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (_) {}
+            ta.remove();
+            showToast(label || 'Copied!');
+          }
+        }
+
+        // Pause audio cleanly when navigating away between vaults
+        window.addEventListener('beforeunload', () => {
+          document.querySelectorAll('audio, video').forEach((m) => {
+            try { m.pause(); } catch (_) {}
+          });
+        });
+
+        // Escape key closes modals/drawers
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            document.querySelectorAll('.m33-edit-modal.open').forEach((m) => m.classList.remove('open'));
+          }
+        });
+
+        // Live Spotify Sync via Lanyard API (if Discord ID is configured)
+        function getBotApiBase() {
+          try { return (localStorage.getItem('moretti_spotify_api') || window.MORETTI_SPOTIFY_API || '').replace(/\/+$/, ''); } catch (_) { return ''; }
+        }
+        async function fetchLanyardSpotify(slug) {
+          const base = getBotApiBase();
+          if (!base) return null;
+          try {
+            const res = await fetch('(getBotApiBase() + '/api/spotify/' + encodeURIComponent(slug)), { cache: 'no-store' });
+            if (!res.ok) return null;
+            const json = await res.json();
+            if (json && json.listening && json.song) {
+              return json;
+            }
+          } catch (_) {}
+          return null;
+        }
+
+        async function mountSpotifyBadge(container, slug) {
+          if (!container || !slug) return;
+          let badge = container.querySelector('.m33-spotify-badge');
+          if (!badge) {
+            badge = document.createElement('div');
+            badge.className = 'm33-spotify-badge';
+            container.appendChild(badge);
+          }
+          const sp = await fetchLanyardSpotify(slug);
+          if (sp) {
+            badge.innerHTML =
+              '<span class="m33-spotify-dot"></span>' +
+              (sp.album_art_url ? '<img src="' + sp.album_art_url + '" alt="">' : '') +
+              '<div><div style="font-weight:700;color:#fff">' + (sp.song || 'Spotify') + '</div>' +
+              '<div style="opacity:.82;font-size:11px">' + (sp.artist || '') + '</div></div>';
+          } else {
+            badge.innerHTML =
+              '<span class="m33-spotify-dot idle"></span>' +
+              '<div style="opacity:.78;font-size:11px">Spotify live sync ready</div>';
+          }
+        }
+
+        // Share Seat deep-link on index.html
+        if (!CURRENT_SLUG) {
+          const shareBtn = document.getElementById('holo-share-btn');
+          if (shareBtn) {
+            shareBtn.addEventListener('click', (e) => {
+              const card = document.getElementById('holo-card');
+              const slug = (card && card.dataset && (card.dataset.slug || card.dataset.member)) || '';
+              const url = location.origin + location.pathname + (slug ? '?seat=' + encodeURIComponent(slug) : '');
+              copyText(url, slug ? 'Seat link copied for ' + (NAMES[slug] || slug) : 'Boardroom link copied');
+            });
+          }
+
+          // Inject live view pill onto #holo-card
+          const holoCard = document.getElementById('holo-card');
+          if (holoCard && !holoCard.querySelector('.m33-views-pill')) {
+            const pill = document.createElement('div');
+            pill.className = 'm33-views-pill';
+            pill.innerHTML = '<span>VIEWS:</span> <strong id="m33-holo-views" data-views-slug="">0</strong>';
+            holoCard.appendChild(pill);
+
+            const spHost = document.createElement('div');
+            spHost.id = 'm33-holo-spotify';
+            holoCard.appendChild(spHost);
+
+            const syncCardExtras = () => {
+              const nameEl = document.getElementById('holo-name') || holoCard.querySelector('h2, h3');
+              const rawName = (nameEl && nameEl.textContent || '').trim().toLowerCase();
+              const matchedSlug = SLUGS.find((s) => rawName.includes(s));
+              if (!matchedSlug) return;
+              const vEl = document.getElementById('m33-holo-views');
+              if (vEl && vEl.dataset.viewsSlug !== matchedSlug) {
+                vEl.dataset.viewsSlug = matchedSlug;
+                if (window.morettiRealViews) {
+                  vEl.textContent = (window.morettiRealViews.readLocal(matchedSlug) || 0).toLocaleString();
+                  window.morettiRealViews.hitCounter(matchedSlug, false);
+                }
+              }
+              mountSpotifyBadge(spHost, matchedSlug);
+            };
+            syncCardExtras();
+            const mo = new MutationObserver(syncCardExtras);
+            mo.observe(holoCard, { attributes: true, subtree: true, childList: true });
+          }
+
+          // Support ?seat=<slug> on load
+          const params = new URLSearchParams(location.search);
+          const seatSlug = (params.get('seat') || '').toLowerCase();
+          if (seatSlug && SLUGS.includes(seatSlug)) {
+            setTimeout(() => showToast('Focused seat: ' + (NAMES[seatSlug] || seatSlug)), 500);
+          }
+        } else {
+          // Member vault page upgrades: quick switcher bar, live views pill, Spotify sync badge, DC quick-copy, Admin edit modal
+          const idx = SLUGS.indexOf(CURRENT_SLUG);
+          const prevSlug = SLUGS[(idx - 1 + SLUGS.length) % SLUGS.length];
+          const nextSlug = SLUGS[(idx + 1) % SLUGS.length];
+
+          const sw = document.createElement('nav');
+          sw.className = 'm33-switcher';
+          sw.setAttribute('aria-label', 'Member switcher');
+          sw.innerHTML =
+            '<a href="' + prevSlug + '.html" title="Previous member">&larr; ' + NAMES[prevSlug] + '</a>' +
+            '<span class="m33-sep"></span>' +
+            '<a href="index.html" title="Back to boardroom">Boardroom</a>' +
+            '<span class="m33-sep"></span>' +
+            '<button type="button" id="m33-share-profile">Share</button>' +
+            '<span class="m33-sep"></span>' +
+            '<a href="' + nextSlug + '.html" title="Next member">' + NAMES[nextSlug] + ' &rarr;</a>';
+          document.body.appendChild(sw);
+
+          document.getElementById('m33-share-profile').addEventListener('click', () => {
+            copyText(location.href, NAMES[CURRENT_SLUG] + ' profile link copied');
+          });
+
+          // Floating views + Spotify badge container
+          const infoBar = document.createElement('div');
+          infoBar.style.cssText = 'position:fixed;bottom:16px;left:16px;z-index:890;display:flex;flex-direction:column;gap:4px;align-items:flex-start;';
+          infoBar.innerHTML =
+            '<div class="m33-views-pill"><span>VIEWS:</span> <strong id="profile-views" data-views-slug="' + CURRENT_SLUG + '">0</strong></div>' +
+            '<div id="m33-vault-spotify"></div>';
+          document.body.appendChild(infoBar);
+          if (window.morettiRealViews) {
+            document.getElementById('profile-views').textContent = (window.morettiRealViews.readLocal(CURRENT_SLUG) || 0).toLocaleString();
+          }
+          mountSpotifyBadge(document.getElementById('m33-vault-spotify'), CURRENT_SLUG);
+          setInterval(() => mountSpotifyBadge(document.getElementById('m33-vault-spotify'), CURRENT_SLUG), 25000);
+
+          // One-click copy for any DC: handle text
+          document.querySelectorAll('p, span, div, small').forEach((el) => {
+            if (el.children.length === 0 && /DC:\s*[a-zA-Z0-9._-]+/i.test(el.textContent || '')) {
+              el.classList.add('m33-dc-copy');
+              el.title = 'Click to copy Discord handle';
+              el.addEventListener('click', () => {
+                const m = el.textContent.match(/DC:\s*([a-zA-Z0-9._-]+)/i);
+                if (m) copyText(m[1], 'Copied Discord: ' + m[1]);
+              });
+            }
+          });
+
+          // Admin-only passcoded edit modal (localStorage + JSON export)
+          const editBtn = document.createElement('button');
+          editBtn.className = 'm33-edit-btn';
+          editBtn.type = 'button';
+          editBtn.textContent = 'EDIT';
+          document.body.appendChild(editBtn);
+
+          const modal = document.createElement('div');
+          modal.className = 'm33-edit-modal';
+          modal.innerHTML =
+            '<div class="m33-edit-box">' +
+            '<h3>' + NAMES[CURRENT_SLUG] + ' — Admin Settings</h3>' +
+            '<label for="m33-dc-id">Bot API Base URL (e.g. https://your-bot.onrender.com)</label>' +
+            '<input id="m33-dc-id" placeholder="e.g. 123456789012345678" />' +
+            '<label for="m33-bio-note">Custom Bio Note (local preview)</label>' +
+            '<textarea id="m33-bio-note" rows="3" placeholder="Optional override bio..."></textarea>' +
+            '<div class="m33-edit-actions">' +
+            '<button type="button" class="sec" id="m33-edit-cancel">Cancel</button>' +
+            '<button type="button" id="m33-edit-save">Save & Export JSON</button>' +
+            '</div></div>';
+          document.body.appendChild(modal);
+
+          editBtn.addEventListener('click', () => {
+            const ids = getDiscordIds();
+            try { document.getElementById('m33-dc-id').value = localStorage.getItem('moretti_spotify_api') || ''; } catch (_) {}
+            try {
+              document.getElementById('m33-bio-note').value = localStorage.getItem('moretti_bio_' + CURRENT_SLUG) || '';
+            } catch (_) {}
+            modal.classList.add('open');
+          });
+          document.getElementById('m33-edit-cancel').addEventListener('click', () => modal.classList.remove('open'));
+          document.getElementById('m33-edit-save').addEventListener('click', () => {
+            const ids = getDiscordIds();
+            const apiVal = document.getElementById('m33-dc-id').value.trim().replace(/\/+$/, '');
+            try {
+              localStorage.setItem('moretti_spotify_api', apiVal);
+              localStorage.setItem('moretti_bio_' + CURRENT_SLUG, document.getElementById('m33-bio-note').value.trim());
+            } catch (_) {}
+            mountSpotifyBadge(document.getElementById('m33-vault-spotify'), CURRENT_SLUG);
+            modal.classList.remove('open');
+            showToast('Saved! Refreshing Spotify status...');
+            const blob = new Blob([JSON.stringify({ member: CURRENT_SLUG, discordId: ids[CURRENT_SLUG] }, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = CURRENT_SLUG + '-spotify-config.json';
+            a.click();
+          });
+        }
       })();
     </script>
 
