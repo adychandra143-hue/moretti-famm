@@ -126,5 +126,27 @@
       })();
     </script>
 
+
+    <script>
+      (function () {
+        const spreads = [
+          { tx: '-34vw', ty: '-22vh', rot: '-22deg', sc: 1.12 },
+          { tx: '34vw',  ty: '-20vh', rot: '24deg',  sc: 1.08 },
+          { tx: '-32vw', ty: '24vh',  rot: '18deg',  sc: 1.18 },
+          { tx: '32vw',  ty: '22vh',  rot: '-20deg', sc: 1.14 }
+        ];
+        document.querySelectorAll('[data-vp-casino]').forEach((layer) => {
+          const roses = layer.querySelectorAll('.vp-rose');
+          roses.forEach((r, i) => {
+            const s = spreads[i % spreads.length];
+            r.style.setProperty('--tx', s.tx);
+            r.style.setProperty('--ty', s.ty);
+            r.style.setProperty('--rot', s.rot);
+            r.style.transform = `translate3d(-50%, -50%, 0) translate3d(${s.tx}, ${s.ty}, 0) scale(${s.sc})`;
+          });
+        });
+      })();
+    </script>
+
 </body>
 </html>
