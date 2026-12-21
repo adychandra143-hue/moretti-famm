@@ -61,5 +61,64 @@
       })();
     </script>
 
+
+    <script>
+      (function () {
+        function populateCasinoTransition(layer) {
+          if (!layer || layer.dataset.populated) return;
+          layer.dataset.populated = '1';
+
+          const cards = [
+            { rank: 'A♠', glyph: '♠', tx: '-26vw', ty: '-18vh', rot: '-22deg', red: false },
+            { rank: 'K♥', glyph: '♥', tx: '26vw',  ty: '-16vh', rot: '20deg',  red: true },
+            { rank: 'Q♦', glyph: '♦', tx: '-24vw', ty: '20vh',  rot: '18deg',  red: true },
+            { rank: 'J♣', glyph: '♣', tx: '25vw',  ty: '19vh',  rot: '-24deg', red: false }
+          ];
+          cards.forEach((c) => {
+            const el = document.createElement('div');
+            el.className = 'vp-poker-card';
+            el.dataset.rank = c.rank;
+            el.textContent = c.glyph;
+            if (c.red) el.style.color = '#e11d48';
+            el.style.setProperty('--tx', c.tx);
+            el.style.setProperty('--ty', c.ty);
+            el.style.setProperty('--rot', c.rot);
+            layer.appendChild(el);
+          });
+
+          const roses = [
+            { tx: '-15vw', ty: '-24vh', rot: '35deg' },
+            { tx: '16vw',  ty: '-22vh', rot: '-42deg' },
+            { tx: '-17vw', ty: '24vh',  rot: '-28deg' },
+            { tx: '15vw',  ty: '23vh',  rot: '40deg' }
+          ];
+          roses.forEach((r) => {
+            const el = document.createElement('div');
+            el.className = 'vp-rose';
+            el.style.setProperty('--tx', r.tx);
+            el.style.setProperty('--ty', r.ty);
+            el.style.setProperty('--rot', r.rot);
+            layer.appendChild(el);
+          });
+
+          const chips = [
+            { tx: '-34vw', ty: '0vh',  rot: '90deg' },
+            { tx: '34vw',  ty: '0vh',  rot: '-90deg' },
+            { tx: '0vw',   ty: '-32vh', rot: '60deg' },
+            { tx: '0vw',   ty: '32vh',  rot: '-60deg' }
+          ];
+          chips.forEach((ch) => {
+            const el = document.createElement('div');
+            el.className = 'vp-chip';
+            el.style.setProperty('--tx', ch.tx);
+            el.style.setProperty('--ty', ch.ty);
+            el.style.setProperty('--rot', ch.rot);
+            layer.appendChild(el);
+          });
+        }
+        document.querySelectorAll('[data-vp-casino]').forEach(populateCasinoTransition);
+      })();
+    </script>
+
 </body>
 </html>
