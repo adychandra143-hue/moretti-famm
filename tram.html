@@ -2153,6 +2153,38 @@
       opacity: 0.78;
     }
 
+  
+    /* --- MORETTI v36 DISCORD LIVE SYNC BADGES --- */
+    .m36-discord-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(114, 137, 218, 0.48);
+      background: rgba(16, 18, 32, 0.84);
+      color: #e8ecff;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+    }
+    .m36-discord-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #747f8d;
+      flex-shrink: 0;
+    }
+    .m36-discord-dot.online { background: #23a55a; box-shadow: 0 0 8px #23a55a; }
+    .m36-discord-dot.idle { background: #f0b232; box-shadow: 0 0 8px #f0b232; }
+    .m36-discord-dot.dnd { background: #f23f43; box-shadow: 0 0 8px #f23f43; }
+    .m36-discord-avatar {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
   </style>
 
   <meta property="og:title" content="Moretti — Tram" />
@@ -4179,6 +4211,119 @@
           }
         });
         window.morettiSyncSpotifyOrClear = syncSpotifyOrClear;
+      })();
+    </script>
+
+
+    <script data-moretti-v37-discord-ids-saved="true">
+      (function () {
+        const SLUGS = ['cllein','iyennie','winter','summer','bren','pasipik','rich','tram','yoshi','andi','aje','denver'];
+        const pageMatch = (location.pathname || '').toLowerCase().match(/\/([a-z0-9_-]+)\.html(?:$|[?#])/);
+        const currentSlug = pageMatch && SLUGS.includes(pageMatch[1]) ? pageMatch[1] : null;
+
+        function getApiBase() {
+          try {
+            return (localStorage.getItem('moretti_spotify_api') || window.MORETTI_SPOTIFY_API || '').replace(/\/+$/, '');
+          } catch (_) { return ''; }
+        }
+
+        function renderDiscordPill(host, d) {
+          if (!host) return;
+          const status = (d && d.status) || 'offline';
+          const dotClass = ['online', 'idle', 'dnd'].includes(status) ? status : '';
+          const label = status === 'offline' ? 'Offline' : status.toUpperCase();
+          const actText = d && d.listening && d.song
+            ? ' • ' + d.song
+            : (d && d.activity && d.activity.name ? ' • ' + d.activity.name : '');
+          const avatarHtml = d && d.avatar_url
+            ? '<img class="m36-discord-avatar" src="' + d.avatar_url + '" alt="" />'
+            : '';
+          host.innerHTML =
+            '<div class="m36-discord-pill">' +
+            '<span class="m36-discord-dot ' + dotClass + '"></span>' +
+            avatarHtml +
+            '<span>Discord: ' + label + actText + '</span>' +
+            '</div>';
+        }
+
+        async function syncDiscord(slug, host) {
+          const base = getApiBase();
+          if (!base || !slug) {
+            renderDiscordPill(host, { status: 'offline' });
+            return;
+          }
+          try {
+            const res = await fetch(base + '/api/discord/' + encodeURIComponent(slug), { cache: 'no-store' });
+            if (!res.ok) return;
+            const d = await res.json();
+            renderDiscordPill(host, d);
+
+            // Also sync Spotify badge cleanly (clear to Not playing anything when idle)
+            const spHost = currentSlug
+              ? document.getElementById('m33-vault-spotify')
+              : document.getElementById('m33-holo-spotify');
+            if (spHost) {
+              let badge = spHost.querySelector('.m33-spotify-badge');
+              if (!badge) {
+                badge = document.createElement('div');
+                badge.className = 'm33-spotify-badge';
+                spHost.appendChild(badge);
+              }
+              if (d && d.listening && d.song) {
+                badge.classList.remove('is-idle');
+                badge.innerHTML =
+                  '<span class="m33-spotify-dot"></span>' +
+                  (d.album_art_url ? '<img src="' + d.album_art_url + '" alt="">' : '') +
+                  '<div><div style="font-weight:700;color:#fff">' + d.song + '</div>' +
+                  '<div style="opacity:.82;font-size:11px">' + (d.artist || '') + '</div></div>';
+              } else {
+                badge.classList.add('is-idle');
+                badge.innerHTML =
+                  '<span class="m33-spotify-dot idle"></span>' +
+                  '<div style="opacity:.75;font-size:11px">Not playing anything</div>';
+              }
+            }
+          } catch (_) {}
+        }
+
+        if (currentSlug) {
+          const host = document.createElement('div');
+          host.id = 'm36-vault-discord';
+          const infoBar = document.querySelector('[style*="bottom:16px;left:16px"]');
+          if (infoBar) infoBar.prepend(host);
+          else document.body.appendChild(host);
+          syncDiscord(currentSlug, host);
+          setInterval(() => syncDiscord(currentSlug, host), 15000);
+        } else {
+          const holoCard = document.getElementById('holo-card');
+          if (holoCard) {
+            const host = document.createElement('div');
+            host.id = 'm36-holo-discord';
+            holoCard.appendChild(host);
+            const run = () => {
+              const nameEl = document.getElementById('holo-name') || holoCard.querySelector('h2, h3');
+              const rawName = (nameEl && nameEl.textContent || '').trim().toLowerCase();
+              const slug = SLUGS.find((s) => rawName.includes(s));
+              if (slug) syncDiscord(slug, host);
+            };
+            run();
+            const mo = new MutationObserver(run);
+            mo.observe(holoCard, { attributes: true, subtree: true, childList: true });
+            setInterval(run, 15000);
+          }
+        }
+      })();
+    </script>
+
+
+    <script data-moretti-v37-discord-ids="true">
+      (function () {
+        const IDS = {"iyennie": "714714156728582174", "cllein": "1287655960202186832", "yoshi": "459327407766372352", "andi": "721214759059324958", "denver": "1351488243325210634", "aje": "866230422827171840", "tram": "748526466152792154", "winter": "908975925482385438", "summer": "657444106238427136", "pasipik": "898353688672874507", "rich": "1322585024519999492", "bren": "455188461289472015"};
+        window.MORETTI_DISCORD_IDS = IDS;
+        try {
+          const existing = JSON.parse(localStorage.getItem('moretti_discord_ids') || '{}');
+          localStorage.setItem('moretti_discord_ids', JSON.stringify(Object.assign({}, IDS, existing)));
+        } catch (_) {}
       })();
     </script>
 
