@@ -2147,6 +2147,12 @@
       background: transparent;
     }
 
+  
+    /* --- MORETTI v35 CLEAR STUCK SPOTIFY / NOW PLAYING WHEN IDLE --- */
+    .m33-spotify-badge.is-idle {
+      opacity: 0.78;
+    }
+
   </style>
 
   <meta property="og:title" content="Moretti — Andi" />
@@ -3936,7 +3942,7 @@
           } else {
             badge.innerHTML =
               '<span class="m33-spotify-dot idle"></span>' +
-              '<div style="opacity:.78;font-size:11px">Spotify live sync ready</div>';
+              '<div style="opacity:.78;font-size:11px">Not playing anything</div>';
           }
         }
 
@@ -4086,6 +4092,93 @@
             a.click();
           });
         }
+      })();
+    </script>
+
+
+    <script data-moretti-v35-spotify-clear="true">
+      (function () {
+        const IDLE_TEXT = 'Not playing anything';
+
+        function clearStuckNowPlayingCards() {
+          const candidates = document.querySelectorAll(
+            '[class*="spotify"], [class*="playing"], [class*="now-playing"], [id*="spotify"], [id*="playing"], [data-spotify], section, div, article'
+          );
+          candidates.forEach((el) => {
+            if (el.closest('.m33-edit-modal')) return;
+            const txt = (el.textContent || '');
+            const hasStuck = /MATIKAS|Gat\s*Putchi|Icetizy|CONNECT\s*SOON/i.test(txt);
+            if (!hasStuck) return;
+            // Only clear leaf/card containers, not whole body/page wrappers
+            if (el.tagName === 'BODY' || el.tagName === 'HTML' || el.id === 'app' || el.id === 'root') return;
+            if (el.querySelectorAll('[class*="playing"], [class*="spotify"]').length > 0) return;
+
+            if (/CURRENTLY\s*PLAYING/i.test(txt)) {
+              el.innerHTML =
+                '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
+                '<span style="font-family:Cinzel,serif;font-size:11px;letter-spacing:.12em;color:#d4af37;">CURRENTLY PLAYING</span>' +
+                '<span style="font-size:10px;opacity:.65;">LIVE</span></div>' +
+                '<div style="margin-top:8px;font-size:12px;opacity:.75;">' + IDLE_TEXT + '</div>';
+            } else if (/RECENT\s*ACTIVITY/i.test(txt)) {
+              el.innerHTML =
+                '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
+                '<span style="font-family:Cinzel,serif;font-size:11px;letter-spacing:.12em;color:#d4af37;">RECENT ACTIVITY</span>' +
+                '<span style="font-size:10px;opacity:.65;">IDLE</span></div>' +
+                '<div style="margin-top:8px;font-size:12px;opacity:.75;">' + IDLE_TEXT + '</div>';
+            }
+          });
+        }
+
+        const origMount = window.mountSpotifyBadge;
+        async function syncSpotifyOrClear(container, slug) {
+          if (!container || !slug) return;
+          let badge = container.querySelector('.m33-spotify-badge');
+          if (!badge) {
+            badge = document.createElement('div');
+            badge.className = 'm33-spotify-badge';
+            container.appendChild(badge);
+          }
+          const base = (() => {
+            try { return (localStorage.getItem('moretti_spotify_api') || window.MORETTI_SPOTIFY_API || '').replace(/\/+$/, ''); }
+            catch (_) { return ''; }
+          })();
+          if (!base) {
+            badge.classList.add('is-idle');
+            badge.innerHTML = '<span class="m33-spotify-dot idle"></span><div style="opacity:.75;font-size:11px">' + IDLE_TEXT + '</div>';
+            clearStuckNowPlayingCards();
+            return;
+          }
+          try {
+            const res = await fetch(base + '/api/spotify/' + encodeURIComponent(slug), { cache: 'no-store' });
+            const data = res.ok ? await res.json() : null;
+            if (data && data.listening && data.song) {
+              badge.classList.remove('is-idle');
+              badge.innerHTML =
+                '<span class="m33-spotify-dot"></span>' +
+                (data.album_art_url ? '<img src="' + data.album_art_url + '" alt="">' : '') +
+                '<div><div style="font-weight:700;color:#fff">' + data.song + '</div>' +
+                '<div style="opacity:.82;font-size:11px">' + (data.artist || '') + '</div></div>';
+            } else {
+              badge.classList.add('is-idle');
+              badge.innerHTML = '<span class="m33-spotify-dot idle"></span><div style="opacity:.75;font-size:11px">' + IDLE_TEXT + '</div>';
+              clearStuckNowPlayingCards();
+            }
+          } catch (_) {
+            badge.classList.add('is-idle');
+            badge.innerHTML = '<span class="m33-spotify-dot idle"></span><div style="opacity:.75;font-size:11px">' + IDLE_TEXT + '</div>';
+            clearStuckNowPlayingCards();
+          }
+        }
+
+        // Run once on load and keep any stuck fallback cards cleared when not actively playing
+        clearStuckNowPlayingCards();
+        document.querySelectorAll('.m33-spotify-badge').forEach((b) => {
+          if (/Spotify live sync ready/i.test(b.textContent || '')) {
+            b.classList.add('is-idle');
+            b.innerHTML = '<span class="m33-spotify-dot idle"></span><div style="opacity:.75;font-size:11px">' + IDLE_TEXT + '</div>';
+          }
+        });
+        window.morettiSyncSpotifyOrClear = syncSpotifyOrClear;
       })();
     </script>
 
