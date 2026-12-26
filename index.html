@@ -1592,6 +1592,16 @@
       object-fit: cover;
     }
 
+  
+    /* --- MORETTI v39 UNSTICK & SAFE INTERACTION --- */
+    #portal-transition:not(.active),
+    #vault-portal-exit:not(.active) {
+      pointer-events: none !important;
+    }
+    #vault-portal-entry.opened {
+      pointer-events: none !important;
+    }
+
   </style>
 
   <meta property="og:title" content="Moretti Famm — 3D Boardroom" />
@@ -2625,7 +2635,7 @@
       controls.update();
       renderer.render(scene, camera);
     }
-    document.body.dataset.morettiVersion = 'moretti-v38-discord-auto-sync';
+    document.body.dataset.morettiVersion = 'moretti-v39-unstick-board';
     animate();
   </script>
 
@@ -3203,7 +3213,7 @@
     </script>
 
 
-    <script data-moretti-v38-discord-auto-sync="true">
+    <script data-moretti-v39-unstick-board="true">
       (function () {
         const SLUGS = ['cllein','iyennie','winter','summer','bren','pasipik','rich','tram','yoshi','andi','aje','denver'];
         const pageMatch = (location.pathname || '').toLowerCase().match(/\/([a-z0-9_-]+)\.html(?:$|[?#])/);
@@ -3316,137 +3326,38 @@
     </script>
 
 
-    <script data-moretti-v38-discord-auto-sync="true">
+    
+
+
+    <script data-moretti-v39-unstick="true">
       (function () {
-        const SLUGS = ['cllein','iyennie','winter','summer','bren','pasipik','rich','tram','yoshi','andi','aje','denver'];
-        const pageMatch = (location.pathname || '').toLowerCase().match(/\/([a-z0-9_-]+)\.html(?:$|[?#])/);
-        const currentSlug = pageMatch && SLUGS.includes(pageMatch[1]) ? pageMatch[1] : null;
-
-        // Allow ?api=https://... to configure the bot API URL once and save it
-        try {
-          const qApi = (new URLSearchParams(location.search).get('api') || '').trim().replace(/\/+$/, '');
-          if (qApi && /^https?:\/\//i.test(qApi)) {
-            localStorage.setItem('moretti_spotify_api', qApi);
-          }
-        } catch (_) {}
-
-        function getApiBase() {
-          try {
-            return (localStorage.getItem('moretti_spotify_api') || window.MORETTI_SPOTIFY_API || '').replace(/\/+$/, '');
-          } catch (_) { return ''; }
-        }
-
-        function setApiUrl(url) {
-          const clean = String(url || '').trim().replace(/\/+$/, '');
-          try {
-            if (clean) localStorage.setItem('moretti_spotify_api', clean);
-            else localStorage.removeItem('moretti_spotify_api');
-          } catch (_) {}
-          return clean;
-        }
-
-        async function pingHealth() {
-          const base = getApiBase();
-          if (!base) return { ok: false, reason: 'No bot API URL set' };
-          try {
-            const res = await fetch(base + '/api/health', { cache: 'no-store' });
-            if (!res.ok) return { ok: false, reason: 'HTTP ' + res.status };
-            return await res.json();
-          } catch (e) {
-            return { ok: false, reason: e && e.message ? e.message : 'Network error' };
-          }
-        }
-
-        async function refreshNow() {
-          const base = getApiBase();
-          if (!base) return;
-          const targetSlug = currentSlug || (() => {
-            const card = document.getElementById('holo-card');
-            const nameEl = card && (document.getElementById('holo-name') || card.querySelector('h2, h3'));
-            const raw = (nameEl && nameEl.textContent || '').trim().toLowerCase();
-            return SLUGS.find((s) => raw.includes(s)) || null;
-          })();
-          if (!targetSlug) return;
-
-          try {
-            const res = await fetch(base + '/api/discord/' + encodeURIComponent(targetSlug), { cache: 'no-store' });
-            if (!res.ok) return;
-            const d = await res.json();
-
-            const dHost = document.getElementById(currentSlug ? 'm36-vault-discord' : 'm36-holo-discord');
-            if (dHost) {
-              const status = (d && d.status) || 'offline';
-              const dotClass = ['online', 'idle', 'dnd'].includes(status) ? status : '';
-              const label = status === 'offline' ? 'Offline' : status.toUpperCase();
-              const actText = d && d.listening && d.song
-                ? ' • ' + d.song
-                : (d && d.activity && d.activity.name ? ' • ' + d.activity.name : '');
-              const avatarHtml = d && d.avatar_url
-                ? '<img class="m36-discord-avatar" src="' + d.avatar_url + '" alt="" />'
-                : '';
-              dHost.innerHTML =
-                '<div class="m36-discord-pill">' +
-                '<span class="m36-discord-dot ' + dotClass + '"></span>' +
-                avatarHtml +
-                '<span>Discord: ' + label + actText + '</span>' +
-                '</div>';
-            }
-
-            const spHost = document.getElementById(currentSlug ? 'm33-vault-spotify' : 'm33-holo-spotify');
-            if (spHost) {
-              let badge = spHost.querySelector('.m33-spotify-badge');
-              if (!badge) {
-                badge = document.createElement('div');
-                badge.className = 'm33-spotify-badge';
-                spHost.appendChild(badge);
-              }
-              if (d && d.listening && d.song) {
-                badge.classList.remove('is-idle');
-                badge.innerHTML =
-                  '<span class="m33-spotify-dot"></span>' +
-                  (d.album_art_url ? '<img src="' + d.album_art_url + '" alt="">' : '') +
-                  '<div><div style="font-weight:700;color:#fff">' + d.song + '</div>' +
-                  '<div style="opacity:.82;font-size:11px">' + (d.artist || '') + '</div></div>';
-              } else {
-                badge.classList.add('is-idle');
-                badge.innerHTML =
-                  '<span class="m33-spotify-dot idle"></span>' +
-                  '<div style="opacity:.75;font-size:11px">Not playing anything</div>';
-              }
-            }
-          } catch (_) {}
-        }
-
-        // Add quick "SYNC API" button next to EDIT on member pages
-        if (currentSlug && !document.getElementById('m38-sync-btn')) {
-          const btn = document.createElement('button');
-          btn.id = 'm38-sync-btn';
-          btn.type = 'button';
-          btn.className = 'm33-edit-btn';
-          btn.style.right = '86px';
-          btn.textContent = 'SYNC API';
-          btn.addEventListener('click', async () => {
-            const current = getApiBase();
-            const next = prompt('Enter your hosted Moretti Discord Bot URL (or leave blank to clear):', current);
-            if (next === null) return;
-            setApiUrl(next);
-            const health = await pingHealth();
-            await refreshNow();
-            const toast = document.querySelector('.m33-toast');
-            if (toast) {
-              toast.textContent = health.ok ? 'Discord bot connected!' : ('Bot API: ' + (health.reason || 'saved'));
-              toast.classList.add('show');
-              setTimeout(() => toast.classList.remove('show'), 2400);
+        function unstickOverlays() {
+          ['portal-transition', 'vault-portal-exit'].forEach((id) => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const cs = getComputedStyle(el);
+            if (cs.opacity === '0' || cs.visibility === 'hidden' || cs.display === 'none') {
+              el.style.pointerEvents = 'none';
             }
           });
-          document.body.appendChild(btn);
+          const entry = document.getElementById('vault-portal-entry');
+          if (entry && (entry.classList.contains('opened') || entry.dataset.dismissed === '1')) {
+            entry.style.pointerEvents = 'none';
+            entry.style.opacity = '0';
+          }
         }
+        unstickOverlays();
+        setTimeout(unstickOverlays, 1200);
+        setTimeout(unstickOverlays, 3500);
 
-        window.morettiDiscordSync = { getApiBase, setApiUrl, pingHealth, refreshNow };
-        if (getApiBase()) {
-          refreshNow();
-          setInterval(refreshNow, 15000);
-        }
+        window.addEventListener('error', (e) => {
+          console.warn('[Moretti v39 guard]', e && e.message ? e.message : e);
+          unstickOverlays();
+        });
+        window.addEventListener('unhandledrejection', (e) => {
+          console.warn('[Moretti v39 promise guard]', e && e.reason ? e.reason : e);
+          unstickOverlays();
+        });
       })();
     </script>
 
