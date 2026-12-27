@@ -4060,7 +4060,7 @@
               mountSpotifyBadge(spHost, matchedSlug);
             };
             syncCardExtras();
-            let _m33Busy = false; const mo = new MutationObserver(() => { if (_m33Busy) return; _m33Busy = true; Promise.resolve().then(() => { try { syncCardExtras(); } finally { _m33Busy = false; } }); });
+            let _m33Busy = false; let _m33T = 0; const mo = new MutationObserver(() => { clearTimeout(_m33T); _m33T = setTimeout(syncCardExtras, 600); }); });
             mo.observe(holoCard, { attributes: true, subtree: true, childList: true });
           }
 
@@ -4170,7 +4170,7 @@
     </script>
 
 
-    <script data-moretti-v43-clean-spinning-fixed="true">
+    <script data-moretti-v44-nonblocking-board="true">
       (function () {
         const SLUGS = ['cllein','iyennie','winter','summer','bren','pasipik','rich','tram','yoshi','andi','aje','denver'];
         const pageMatch = (location.pathname || '').toLowerCase().match(/\/([a-z0-9_-]+)\.html(?:$|[?#])/);
@@ -4262,7 +4262,7 @@
               if (slug) syncDiscord(slug, host);
             };
             run();
-            let _m36Busy = false; const mo = new MutationObserver(() => { if (_m36Busy) return; _m36Busy = true; Promise.resolve().then(() => { try { run(); } finally { _m36Busy = false; } }); });
+            let _m36Busy = false; let _m36T = 0; const mo = new MutationObserver(() => { clearTimeout(_m36T); _m36T = setTimeout(run, 600); }); });
             mo.observe(holoCard, { attributes: true, subtree: true, childList: true });
             setInterval(run, 15000);
           }
