@@ -1357,28 +1357,41 @@
     
 
   
-    /* --- MORETTI v46 SMOOTH NON-BLOCKING TRANSITION --- */
+    
+
+  
+    /* --- MORETTI v47 SMOOTH EXIT & VAULT MOTION FIX --- */
+    html, body {
+      overflow-x: hidden !important;
+      overflow-y: auto !important;
+      touch-action: manipulation;
+    }
+    .vault-shell, .vault-container, .vault-content, .vault-grid, .profile-wrap, main {
+      pointer-events: auto !important;
+      touch-action: pan-y pinch-zoom;
+    }
+    canvas {
+      touch-action: none !important;
+      pointer-events: auto !important;
+    }
     #portal-transition,
     #vault-portal-exit {
-      transition: opacity 0.26s ease, visibility 0.26s ease !important;
-      will-change: opacity;
+      transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.28s ease !important;
+      will-change: opacity, transform;
     }
     #portal-transition:not(.active),
     #vault-portal-exit:not(.active) {
       opacity: 0 !important;
       visibility: hidden !important;
       pointer-events: none !important;
+      transform: scale(1.02);
     }
     #portal-transition.active,
     #vault-portal-exit.active {
       opacity: 1 !important;
       visibility: visible !important;
       pointer-events: auto !important;
-    }
-    #vault-portal-entry.opened {
-      opacity: 0 !important;
-      visibility: hidden !important;
-      pointer-events: none !important;
+      transform: scale(1);
     }
 
   </style>
@@ -2705,80 +2718,105 @@
     </script>
 
 
-    <script data-moretti-v46-transition="true">
+    
+    <script data-moretti-v47-exit-motion="true">
       (function () {
-        var TRANSITION_MS = 260;
-        var FAILSAFE_MS = 680;
-        var navigating = false;
+        var EXIT_MS = 280;
+        var FAILSAFE_MS = 620;
+        var isLeaving = false;
 
-        function resetTransitions() {
-          navigating = false;
+        function unlockVaultMotion() {
+          try {
+            document.documentElement.style.overflowY = 'auto';
+            document.documentElement.style.overflowX = 'hidden';
+            document.body.style.overflowY = 'auto';
+            document.body.style.overflowX = 'hidden';
+            document.body.style.pointerEvents = 'auto';
+          } catch (_) {}
+
           ['portal-transition', 'vault-portal-exit'].forEach(function (id) {
             var el = document.getElementById(id);
             if (!el) return;
             el.classList.remove('active');
+            el.classList.remove('show');
             el.style.opacity = '0';
             el.style.visibility = 'hidden';
             el.style.pointerEvents = 'none';
+            el.style.transform = 'scale(1.02)';
           });
+
+          var entry = document.getElementById('vault-portal-entry');
+          if (entry && (entry.classList.contains('opened') || entry.dataset.dismissed === '1')) {
+            entry.style.opacity = '0';
+            entry.style.visibility = 'hidden';
+            entry.style.pointerEvents = 'none';
+          }
+          isLeaving = false;
         }
 
-        function stopMedia() {
+        function pauseMedia() {
           document.querySelectorAll('audio, video').forEach(function (m) {
             try { m.pause(); } catch (_) {}
           });
         }
 
-        function runTransitionTo(href) {
-          if (!href || navigating) return;
-          navigating = true;
-          stopMedia();
+        function smoothExitTo(href) {
+          if (!href || isLeaving) return;
+          isLeaving = true;
+          pauseMedia();
 
           var overlay = document.getElementById('vault-portal-exit') || document.getElementById('portal-transition');
           if (overlay) {
             overlay.style.pointerEvents = 'auto';
             overlay.style.visibility = 'visible';
+            overlay.style.transform = 'scale(1.02)';
             overlay.classList.add('active');
             requestAnimationFrame(function () {
               overlay.style.opacity = '1';
+              overlay.style.transform = 'scale(1)';
             });
+          } else {
+            document.body.style.transition = 'opacity 0.24s ease';
+            document.body.style.opacity = '0';
           }
 
-          var done = false;
+          var navigated = false;
           function go() {
-            if (done) return;
-            done = true;
-            window.location.href = href;
+            if (navigated) return;
+            navigated = true;
+            window.location.assign(href);
           }
 
-          setTimeout(go, TRANSITION_MS);
+          setTimeout(go, EXIT_MS);
           setTimeout(function () {
-            resetTransitions();
+            unlockVaultMotion();
             go();
           }, FAILSAFE_MS);
         }
 
-        // Intercept same-origin vault/boardroom links for a smooth cross-fade
+        // Intercept same-origin HTML navigation cleanly for smooth exit
         document.addEventListener('click', function (e) {
           if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-          var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
-          if (!a) return;
-          var rawHref = a.getAttribute('href') || '';
-          if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('mailto:') || rawHref.startsWith('tel:')) return;
-          if (a.target && a.target.toLowerCase() === '_blank') return;
+          var link = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+          if (!link) return;
+          var raw = link.getAttribute('href') || '';
+          if (!raw || raw.startsWith('#') || raw.startsWith('mailto:') || raw.startsWith('tel:')) return;
+          if (link.target && link.target.toLowerCase() === '_blank') return;
 
-          var url;
-          try { url = new URL(rawHref, window.location.href); } catch (_) { return; }
-          if (url.origin !== window.location.origin) return;
-          if (!/\.html$/i.test(url.pathname)) return;
+          var targetUrl;
+          try { targetUrl = new URL(raw, window.location.href); } catch (_) { return; }
+          if (targetUrl.origin !== window.location.origin) return;
+          if (!/\.html$/i.test(targetUrl.pathname)) return;
 
           e.preventDefault();
-          runTransitionTo(url.href);
+          smoothExitTo(targetUrl.href);
         }, true);
 
-        window.addEventListener('pageshow', resetTransitions);
-        document.addEventListener('DOMContentLoaded', resetTransitions);
-        setTimeout(resetTransitions, 1200);
+        // Allow wheel/trackpad scrolling inside vaults even if a child has touch-action quirks
+        window.addEventListener('pageshow', unlockVaultMotion);
+        window.addEventListener('popstate', unlockVaultMotion);
+        document.addEventListener('DOMContentLoaded', unlockVaultMotion);
+        setTimeout(unlockVaultMotion, 900);
       })();
     </script>
 
