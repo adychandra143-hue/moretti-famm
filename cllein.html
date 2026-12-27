@@ -2207,6 +2207,26 @@
       pointer-events: none !important;
     }
 
+  
+    /* --- MORETTI v43 CLEAN OVERLAYS & INTERACTION FIX --- */
+    #bg-glowing-rose,
+    .vp-holo-roses,
+    .vp-rose-burst,
+    .vp-holo-rose-img {
+      pointer-events: none !important;
+    }
+    #portal-transition:not(.active),
+    #vault-portal-exit:not(.active),
+    #vault-portal-entry.opened {
+      pointer-events: none !important;
+      opacity: 0 !important;
+      visibility: hidden !important;
+    }
+    canvas {
+      touch-action: none;
+      pointer-events: auto !important;
+    }
+
   </style>
 
   <meta property="og:title" content="Moretti — Cllein" />
@@ -4150,7 +4170,7 @@
     </script>
 
 
-    <script data-moretti-v42-safe-boot="true">
+    <script data-moretti-v43-clean-spinning-fixed="true">
       (function () {
         const SLUGS = ['cllein','iyennie','winter','summer','bren','pasipik','rich','tram','yoshi','andi','aje','denver'];
         const pageMatch = (location.pathname || '').toLowerCase().match(/\/([a-z0-9_-]+)\.html(?:$|[?#])/);
@@ -4267,50 +4287,44 @@
 
 
     
-    <script data-moretti-v42-safe-boot="true">
+    
+
+
+    <script data-moretti-v43-clean="true">
       (function () {
-        function clearStuckLoaders() {
-          var ids = ['loading-screen', 'preloader', 'page-loader', 'portal-transition', 'vault-portal-exit'];
-          for (var i = 0; i < ids.length; i++) {
-            var el = document.getElementById(ids[i]);
-            if (!el) continue;
-            if (el.id === 'portal-transition' || el.id === 'vault-portal-exit') {
-              if (!el.classList.contains('active')) {
-                el.style.opacity = '0';
-                el.style.visibility = 'hidden';
-                el.style.pointerEvents = 'none';
-              }
-            } else {
+        function unstickOverlays() {
+          ['portal-transition', 'vault-portal-exit'].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el && !el.classList.contains('active')) {
+              el.style.pointerEvents = 'none';
               el.style.opacity = '0';
               el.style.visibility = 'hidden';
-              el.style.pointerEvents = 'none';
-              el.style.display = 'none';
             }
-          }
+          });
           var entry = document.getElementById('vault-portal-entry');
           if (entry && (entry.classList.contains('opened') || entry.dataset.dismissed === '1')) {
+            entry.style.pointerEvents = 'none';
             entry.style.opacity = '0';
             entry.style.visibility = 'hidden';
-            entry.style.pointerEvents = 'none';
           }
+          var rose = document.getElementById('bg-glowing-rose');
+          if (rose) rose.style.pointerEvents = 'none';
         }
-
-        if (document.readyState === 'loading') {
-          document.addEventListener('DOMContentLoaded', function () { setTimeout(clearStuckLoaders, 150); });
-        } else {
-          setTimeout(clearStuckLoaders, 150);
-        }
-        window.addEventListener('load', function () { setTimeout(clearStuckLoaders, 300); });
-
-        // Keep OrbitControls autoRotate alive if present, without heavy DOM work
-        setTimeout(function () {
-          try {
-            if (window.__morettiControls) {
-              window.__morettiControls.autoRotate = true;
-              window.__morettiControls.autoRotateSpeed = 0.28;
-            }
-          } catch (_) {}
-        }, 1200);
+        unstickOverlays();
+        document.addEventListener('DOMContentLoaded', unstickOverlays);
+        window.addEventListener('load', function () {
+          unstickOverlays();
+          setTimeout(function () {
+            try {
+              if (window.__morettiControls) {
+                window.__morettiControls.autoRotate = true;
+                window.__morettiControls.autoRotateSpeed = 0.28;
+                window.__morettiControls.enableRotate = true;
+                window.__morettiControls.enableZoom = true;
+              }
+            } catch (_) {}
+          }, 500);
+        });
       })();
     </script>
 
