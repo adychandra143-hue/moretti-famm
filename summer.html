@@ -1987,6 +1987,89 @@
       transform: scale(1);
     }
 
+  
+    /* --- MORETTI v48 NON-BLOCKING DISCORD SYNC --- */
+    .m48-discord-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(114, 137, 218, 0.48);
+      background: rgba(16, 18, 32, 0.84);
+      color: #e8ecff;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+    }
+    .m48-discord-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #747f8d;
+      flex-shrink: 0;
+    }
+    .m48-discord-dot.online { background: #23a55a; box-shadow: 0 0 8px #23a55a; }
+    .m48-discord-dot.idle { background: #f0b232; box-shadow: 0 0 8px #f0b232; }
+    .m48-discord-dot.dnd { background: #f23f43; box-shadow: 0 0 8px #f23f43; }
+    .m48-discord-avatar {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+    .m48-spotify-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      padding: 7px 11px;
+      border-radius: 12px;
+      border: 1px solid rgba(30, 215, 96, 0.42);
+      background: rgba(10, 20, 14, 0.78);
+      color: #e9fff0;
+      font-size: 11px;
+      max-width: 320px;
+    }
+    .m48-spotify-badge.is-idle {
+      border-color: rgba(245, 215, 127, 0.25);
+      background: rgba(16, 12, 18, 0.72);
+      color: rgba(245, 230, 200, 0.75);
+    }
+    .m48-spotify-badge img {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      object-fit: cover;
+    }
+    .m48-spotify-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #1db954;
+      box-shadow: 0 0 8px #1db954;
+      flex-shrink: 0;
+    }
+    .m48-spotify-dot.idle {
+      background: #777;
+      box-shadow: none;
+    }
+    .m48-sync-btn {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 900;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 215, 127, 0.55);
+      background: rgba(12, 8, 14, 0.85);
+      color: #f5d77f;
+      font-family: 'Cinzel', serif;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      cursor: pointer;
+    }
+
   </style>
 
   <meta property="og:title" content="Moretti — Summer" />
@@ -3829,6 +3912,171 @@
         window.addEventListener('popstate', unlockVaultMotion);
         document.addEventListener('DOMContentLoaded', unlockVaultMotion);
         setTimeout(unlockVaultMotion, 900);
+      })();
+    </script>
+
+
+    <script data-moretti-v48-discord-sync="true">
+      (function () {
+        var SLUGS = ['cllein','iyennie','winter','summer','bren','pasipik','rich','tram','yoshi','andi','aje','denver'];
+        var IDS = {"iyennie": "714714156728582174", "cllein": "1287655960202186832", "yoshi": "459327407766372352", "andi": "721214759059324958", "denver": "1351488243325210634", "aje": "866230422827171840", "tram": "748526466152792154", "winter": "908975925482385438", "summer": "657444106238427136", "pasipik": "898353688672874507", "rich": "1322585024519999492", "bren": "455188461289472015"};
+        var pageMatch = (location.pathname || '').toLowerCase().match(/\/([a-z0-9_-]+)\.html(?:$|[?#])/);
+        var currentSlug = pageMatch && SLUGS.indexOf(pageMatch[1]) !== -1 ? pageMatch[1] : null;
+
+        try {
+          var qApi = (new URLSearchParams(location.search).get('api') || '').trim().replace(/\/+$/, '');
+          if (qApi && /^https?:\/\//i.test(qApi)) {
+            localStorage.setItem('moretti_spotify_api', qApi);
+          }
+        } catch (_) {}
+
+        function getApiBase() {
+          try {
+            return (localStorage.getItem('moretti_spotify_api') || window.MORETTI_SPOTIFY_API || '').replace(/\/+$/, '');
+          } catch (_) { return ''; }
+        }
+
+        function setApiUrl(url) {
+          var clean = String(url || '').trim().replace(/\/+$/, '');
+          try {
+            if (clean) localStorage.setItem('moretti_spotify_api', clean);
+            else localStorage.removeItem('moretti_spotify_api');
+          } catch (_) {}
+          return clean;
+        }
+
+        function ensureHosts() {
+          var anchor = currentSlug
+            ? (document.querySelector('.vault-header, .profile-header, header, main') || document.body)
+            : (document.getElementById('holo-card') || document.body);
+          var dHost = document.getElementById('m48-discord-host');
+          var sHost = document.getElementById('m48-spotify-host');
+          if (!dHost) {
+            dHost = document.createElement('div');
+            dHost.id = 'm48-discord-host';
+            anchor.appendChild(dHost);
+          }
+          if (!sHost) {
+            sHost = document.createElement('div');
+            sHost.id = 'm48-spotify-host';
+            anchor.appendChild(sHost);
+          }
+          return { dHost: dHost, sHost: sHost };
+        }
+
+        function renderState(d) {
+          var hosts = ensureHosts();
+          var status = (d && d.status) || 'offline';
+          var dotClass = ['online', 'idle', 'dnd'].indexOf(status) !== -1 ? status : '';
+          var label = status === 'offline' ? 'Offline' : status.toUpperCase();
+          var actText = d && d.listening && d.song
+            ? ' • ' + d.song
+            : (d && d.activity && d.activity.name ? ' • ' + d.activity.name : '');
+          var avatarHtml = d && d.avatar_url
+            ? '<img class="m48-discord-avatar" src="' + d.avatar_url + '" alt="" />'
+            : '';
+
+          hosts.dHost.innerHTML =
+            '<div class="m48-discord-pill">' +
+            '<span class="m48-discord-dot ' + dotClass + '"></span>' +
+            avatarHtml +
+            '<span>Discord: ' + label + actText + '</span>' +
+            '</div>';
+
+          if (d && d.listening && d.song) {
+            hosts.sHost.innerHTML =
+              '<div class="m48-spotify-badge">' +
+              '<span class="m48-spotify-dot"></span>' +
+              (d.album_art_url ? '<img src="' + d.album_art_url + '" alt="">' : '') +
+              '<div><div style="font-weight:700;color:#fff">' + d.song + '</div>' +
+              '<div style="opacity:.82;font-size:10px">' + (d.artist || '') + '</div></div></div>';
+          } else {
+            hosts.sHost.innerHTML =
+              '<div class="m48-spotify-badge is-idle">' +
+              '<span class="m48-spotify-dot idle"></span>' +
+              '<div>Not playing anything</div></div>';
+          }
+        }
+
+        function resolveActiveSlug() {
+          if (currentSlug) return currentSlug;
+          var card = document.getElementById('holo-card');
+          var nameEl = card && (document.getElementById('holo-name') || card.querySelector('h2, h3'));
+          var raw = (nameEl && nameEl.textContent || '').trim().toLowerCase();
+          for (var i = 0; i < SLUGS.length; i++) {
+            if (raw.indexOf(SLUGS[i]) !== -1) return SLUGS[i];
+          }
+          return null;
+        }
+
+        async function refreshNow() {
+          var base = getApiBase();
+          var slug = resolveActiveSlug();
+          if (!slug) return;
+          if (!base) {
+            renderState({ status: 'offline', listening: false });
+            return;
+          }
+          var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 4500) : null;
+          try {
+            var res = await fetch(base + '/api/discord/' + encodeURIComponent(slug), {
+              cache: 'no-store',
+              signal: ctrl ? ctrl.signal : undefined
+            });
+            if (!res.ok) return;
+            var data = await res.json();
+            renderState(data);
+          } catch (_) {
+            // Keep UI non-blocking on network errors
+          } finally {
+            if (timer) clearTimeout(timer);
+          }
+        }
+
+        async function pingHealth() {
+          var base = getApiBase();
+          if (!base) return { ok: false, reason: 'No bot API URL set' };
+          try {
+            var res = await fetch(base + '/api/health', { cache: 'no-store' });
+            if (!res.ok) return { ok: false, reason: 'HTTP ' + res.status };
+            return await res.json();
+          } catch (e) {
+            return { ok: false, reason: e && e.message ? e.message : 'Network error' };
+          }
+        }
+
+        if (currentSlug && !document.getElementById('m48-sync-btn')) {
+          var btn = document.createElement('button');
+          btn.id = 'm48-sync-btn';
+          btn.type = 'button';
+          btn.className = 'm48-sync-btn';
+          btn.textContent = 'SYNC API';
+          btn.addEventListener('click', async function () {
+            var cur = getApiBase();
+            var next = prompt('Enter your hosted Moretti Discord Bot URL (or leave blank to clear):', cur);
+            if (next === null) return;
+            setApiUrl(next);
+            var h = await pingHealth();
+            await refreshNow();
+            alert(h.ok ? 'Discord bot connected!' : ('Saved. Bot check: ' + (h.reason || 'offline')));
+          });
+          document.body.appendChild(btn);
+        }
+
+        window.morettiDiscordSync = {
+          ids: IDS,
+          getApiBase: getApiBase,
+          setApiUrl: setApiUrl,
+          pingHealth: pingHealth,
+          refreshNow: refreshNow
+        };
+
+        // Defer initial sync slightly so WebGL board & transitions settle first
+        setTimeout(function () {
+          refreshNow();
+          setInterval(refreshNow, 20000);
+        }, 1200);
       })();
     </script>
 
