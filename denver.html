@@ -2195,6 +2195,18 @@
       pointer-events: none !important;
     }
 
+  
+    /* --- MORETTI v42 SAFE BOOT & NON-BLOCKING LAYERS --- */
+    #loading-screen, #preloader, .loading-overlay, .page-loader,
+    #portal-transition:not(.active), #vault-portal-exit:not(.active) {
+      pointer-events: none !important;
+    }
+    #vault-portal-entry.opened {
+      opacity: 0 !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+
   </style>
 
   <meta property="og:title" content="Moretti — Denver" />
@@ -4138,94 +4150,7 @@
     </script>
 
 
-    <script data-moretti-v35-spotify-clear="true">
-      (function () {
-        const IDLE_TEXT = 'Not playing anything';
-
-        function clearStuckNowPlayingCards() {
-          const candidates = document.querySelectorAll(
-            '[class*="spotify"], [class*="playing"], [class*="now-playing"], [id*="spotify"], [id*="playing"], [data-spotify], section, div, article'
-          );
-          candidates.forEach((el) => {
-            if (el.closest('.m33-edit-modal')) return;
-            const txt = (el.textContent || '');
-            const hasStuck = /MATIKAS|Gat\s*Putchi|Icetizy|CONNECT\s*SOON/i.test(txt);
-            if (!hasStuck) return;
-            // Only clear leaf/card containers, not whole body/page wrappers
-            if (el.tagName === 'BODY' || el.tagName === 'HTML' || el.id === 'app' || el.id === 'root') return;
-            if (el.querySelectorAll('[class*="playing"], [class*="spotify"]').length > 0) return;
-
-            if (/CURRENTLY\s*PLAYING/i.test(txt)) {
-              el.innerHTML =
-                '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
-                '<span style="font-family:Cinzel,serif;font-size:11px;letter-spacing:.12em;color:#d4af37;">CURRENTLY PLAYING</span>' +
-                '<span style="font-size:10px;opacity:.65;">LIVE</span></div>' +
-                '<div style="margin-top:8px;font-size:12px;opacity:.75;">' + IDLE_TEXT + '</div>';
-            } else if (/RECENT\s*ACTIVITY/i.test(txt)) {
-              el.innerHTML =
-                '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
-                '<span style="font-family:Cinzel,serif;font-size:11px;letter-spacing:.12em;color:#d4af37;">RECENT ACTIVITY</span>' +
-                '<span style="font-size:10px;opacity:.65;">IDLE</span></div>' +
-                '<div style="margin-top:8px;font-size:12px;opacity:.75;">' + IDLE_TEXT + '</div>';
-            }
-          });
-        }
-
-        const origMount = window.mountSpotifyBadge;
-        async function syncSpotifyOrClear(container, slug) {
-          if (!container || !slug) return;
-          let badge = container.querySelector('.m33-spotify-badge');
-          if (!badge) {
-            badge = document.createElement('div');
-            badge.className = 'm33-spotify-badge';
-            container.appendChild(badge);
-          }
-          const base = (() => {
-            try { return (localStorage.getItem('moretti_spotify_api') || window.MORETTI_SPOTIFY_API || '').replace(/\/+$/, ''); }
-            catch (_) { return ''; }
-          })();
-          if (!base) {
-            badge.classList.add('is-idle');
-            badge.innerHTML = '<span class="m33-spotify-dot idle"></span><div style="opacity:.75;font-size:11px">' + IDLE_TEXT + '</div>';
-            clearStuckNowPlayingCards();
-            return;
-          }
-          try {
-            const res = await fetch(base + '/api/spotify/' + encodeURIComponent(slug), { cache: 'no-store' });
-            const data = res.ok ? await res.json() : null;
-            if (data && data.listening && data.song) {
-              badge.classList.remove('is-idle');
-              badge.innerHTML =
-                '<span class="m33-spotify-dot"></span>' +
-                (data.album_art_url ? '<img src="' + data.album_art_url + '" alt="">' : '') +
-                '<div><div style="font-weight:700;color:#fff">' + data.song + '</div>' +
-                '<div style="opacity:.82;font-size:11px">' + (data.artist || '') + '</div></div>';
-            } else {
-              badge.classList.add('is-idle');
-              badge.innerHTML = '<span class="m33-spotify-dot idle"></span><div style="opacity:.75;font-size:11px">' + IDLE_TEXT + '</div>';
-              clearStuckNowPlayingCards();
-            }
-          } catch (_) {
-            badge.classList.add('is-idle');
-            badge.innerHTML = '<span class="m33-spotify-dot idle"></span><div style="opacity:.75;font-size:11px">' + IDLE_TEXT + '</div>';
-            clearStuckNowPlayingCards();
-          }
-        }
-
-        // Run once on load and keep any stuck fallback cards cleared when not actively playing
-        clearStuckNowPlayingCards();
-        document.querySelectorAll('.m33-spotify-badge').forEach((b) => {
-          if (/Spotify live sync ready/i.test(b.textContent || '')) {
-            b.classList.add('is-idle');
-            b.innerHTML = '<span class="m33-spotify-dot idle"></span><div style="opacity:.75;font-size:11px">' + IDLE_TEXT + '</div>';
-          }
-        });
-        window.morettiSyncSpotifyOrClear = syncSpotifyOrClear;
-      })();
-    </script>
-
-
-    <script data-moretti-v41-unfreeze-verified="true">
+    <script data-moretti-v42-safe-boot="true">
       (function () {
         const SLUGS = ['cllein','iyennie','winter','summer','bren','pasipik','rich','tram','yoshi','andi','aje','denver'];
         const pageMatch = (location.pathname || '').toLowerCase().match(/\/([a-z0-9_-]+)\.html(?:$|[?#])/);
@@ -4341,74 +4266,51 @@
     
 
 
-    <script data-moretti-v39-unstick="true">
+    
+    <script data-moretti-v42-safe-boot="true">
       (function () {
-        function unstickOverlays() {
-          ['portal-transition', 'vault-portal-exit'].forEach((id) => {
-            const el = document.getElementById(id);
-            if (!el) return;
-            const cs = getComputedStyle(el);
-            if (cs.opacity === '0' || cs.visibility === 'hidden' || cs.display === 'none') {
-              el.style.pointerEvents = 'none';
-            }
-          });
-          const entry = document.getElementById('vault-portal-entry');
-          if (entry && (entry.classList.contains('opened') || entry.dataset.dismissed === '1')) {
-            entry.style.pointerEvents = 'none';
-            entry.style.opacity = '0';
-          }
-        }
-        unstickOverlays();
-        setTimeout(unstickOverlays, 1200);
-        setTimeout(unstickOverlays, 3500);
-
-        window.addEventListener('error', (e) => {
-          console.warn('[Moretti v39 guard]', e && e.message ? e.message : e);
-          unstickOverlays();
-        });
-        window.addEventListener('unhandledrejection', (e) => {
-          console.warn('[Moretti v39 promise guard]', e && e.reason ? e.reason : e);
-          unstickOverlays();
-        });
-      })();
-    </script>
-
-
-    <script data-moretti-v40-unfreeze="true">
-      (function () {
-        // 1. Never block DevTools or right-click
-        try {
-          window.addEventListener('keydown', function (e) {
-            if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && /^[IJC]$/i.test(e.key))) {
-              e.stopImmediatePropagation();
-            }
-          }, true);
-        } catch (_) {}
-
-        // 2. Force-release any stuck overlays after initial paint
-        function releaseLockouts() {
-          ['portal-transition', 'vault-portal-exit'].forEach(function (id) {
-            var el = document.getElementById(id);
-            if (!el) return;
-            el.style.pointerEvents = 'none';
-            if (!el.classList.contains('active')) {
+        function clearStuckLoaders() {
+          var ids = ['loading-screen', 'preloader', 'page-loader', 'portal-transition', 'vault-portal-exit'];
+          for (var i = 0; i < ids.length; i++) {
+            var el = document.getElementById(ids[i]);
+            if (!el) continue;
+            if (el.id === 'portal-transition' || el.id === 'vault-portal-exit') {
+              if (!el.classList.contains('active')) {
+                el.style.opacity = '0';
+                el.style.visibility = 'hidden';
+                el.style.pointerEvents = 'none';
+              }
+            } else {
               el.style.opacity = '0';
               el.style.visibility = 'hidden';
+              el.style.pointerEvents = 'none';
+              el.style.display = 'none';
             }
-          });
+          }
           var entry = document.getElementById('vault-portal-entry');
           if (entry && (entry.classList.contains('opened') || entry.dataset.dismissed === '1')) {
-            entry.style.pointerEvents = 'none';
             entry.style.opacity = '0';
             entry.style.visibility = 'hidden';
+            entry.style.pointerEvents = 'none';
           }
         }
+
         if (document.readyState === 'loading') {
-          document.addEventListener('DOMContentLoaded', function () { setTimeout(releaseLockouts, 400); });
+          document.addEventListener('DOMContentLoaded', function () { setTimeout(clearStuckLoaders, 150); });
         } else {
-          setTimeout(releaseLockouts, 400);
+          setTimeout(clearStuckLoaders, 150);
         }
-        setTimeout(releaseLockouts, 1800);
+        window.addEventListener('load', function () { setTimeout(clearStuckLoaders, 300); });
+
+        // Keep OrbitControls autoRotate alive if present, without heavy DOM work
+        setTimeout(function () {
+          try {
+            if (window.__morettiControls) {
+              window.__morettiControls.autoRotate = true;
+              window.__morettiControls.autoRotateSpeed = 0.28;
+            }
+          } catch (_) {}
+        }, 1200);
       })();
     </script>
 
